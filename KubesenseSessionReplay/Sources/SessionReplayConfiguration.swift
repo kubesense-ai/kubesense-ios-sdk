@@ -56,6 +56,13 @@ extension SessionReplay {
         /// Feature flags to preview features in Session Replay.
         public var featureFlags: FeatureFlags
 
+        /// Privacy levels assigned to views by their accessibility identifier. See `SessionReplay.PrivacySelectors`.
+        ///
+        /// Remote configuration can add identifiers to each level, never remove them.
+        ///
+        /// Default: `.none`.
+        public var privacySelectors: SessionReplay.PrivacySelectors
+
         // MARK: - Internal
 
         internal var debugSDK: Bool = ProcessInfo.processInfo.arguments.contains(LaunchArguments.Debug)
@@ -72,13 +79,15 @@ extension SessionReplay {
         ///   - touchPrivacyLevel: The way user touches (e.g. tap) should be masked. Default: `.hide`.
         ///   - startRecordingImmediately: If the recording should start automatically. When `true`, the recording starts automatically; when `false` it doesn't, and the recording will need to be started manually. Default: `true`.
         ///   - featureFlags: Experimental feature flags.
+        ///   - privacySelectors: Privacy levels assigned to views by their accessibility identifier. Default: `.none`.
         public init(
             replaySampleRate: SampleRate = .maxSampleRate,
             textAndInputPrivacyLevel: TextAndInputPrivacyLevel = .maskAll,
             imagePrivacyLevel: ImagePrivacyLevel = .maskAll,
             touchPrivacyLevel: TouchPrivacyLevel = .hide,
             startRecordingImmediately: Bool = true,
-            featureFlags: FeatureFlags = .defaults
+            featureFlags: FeatureFlags = .defaults,
+            privacySelectors: SessionReplay.PrivacySelectors = .none
         ) {
             self.replaySampleRate = replaySampleRate
             self.textAndInputPrivacyLevel = textAndInputPrivacyLevel
@@ -86,6 +95,7 @@ extension SessionReplay {
             self.touchPrivacyLevel = touchPrivacyLevel
             self.startRecordingImmediately = startRecordingImmediately
             self.featureFlags = featureFlags
+            self.privacySelectors = privacySelectors
         }
 
         // swiftlint:enable function_default_parameter_at_end

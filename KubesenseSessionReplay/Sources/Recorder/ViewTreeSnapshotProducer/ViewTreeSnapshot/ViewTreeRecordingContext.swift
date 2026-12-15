@@ -34,6 +34,8 @@ public struct SessionReplayViewTreeRecordingContext {
     var clip: CGRect
     /// The path components from the root to the current node, used for heatmap identifier computation.
     var nodePath: [String] = []
+    /// Privacy levels assigned to views by their accessibility identifier, or `nil` when none is configured.
+    var privacySelectors: PrivacySelectorMatcher? = nil
 }
 
 internal final class HeatmapCache {
