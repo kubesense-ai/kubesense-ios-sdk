@@ -282,6 +282,16 @@ Event mappers allow modifying or dropping events before upload:
 
 **Note**: To filter views, use view predicates instead of the mapper.
 
+### Sensitive Data Masking
+`Kubesense.Configuration.sensitiveDataMasking` (SDK-wide, on by default with the `email` and `credit-card` detectors) redacts matches as `[REDACTED:<detector>]` (`[REDACTED]` for custom patterns) in every RUM event, **after** the event mappers, as the event is written (`SensitiveDataMaskingFeatureScope` in `KubesenseRUM/Sources/RUMEvent/RUMEventSensitiveDataMasking.swift`, so crash reports, app hangs and watchdog terminations are covered too):
+- all events: `view.name`, `view.url`, `view.referrer`, `context` (deeply)
+- views: `view.performance.lcp.resource_url`
+- errors: `error.message`, `error.stack`, `error.handling_stack`, `error.resource.url`, `error.causes[].message` / `.stack`
+- resources: `resource.url`, `resource.graphql.variables`, request and response headers
+- actions: `action.target.name`
+
+`usr`, `account`, ids, timings and enums are never touched. Detectors: `email`, `credit-card` (Luhn-checked), `phone`, `us-ssn`, `iban` (mod-97), `ip-address`, `in-aadhaar` (Verhoeff), `in-pan`, or `.all`; custom `patterns` take an `NSRegularExpression` or a literal string. `.disabled` turns masking off. `rum.sensitiveDataMasking.detectors` in the remote configuration can add detectors, never remove one; patterns never come from remote.
+
 ### Feature Flags
 - `featureFlags` defaults to `.defaults`, currently `[.trackScrollAndSwipeActions: true, .viewUpdates: true]`.
 - Flags omitted from a custom dictionary fall back to their entry in `.defaults`, or `false` if no default is declared. An empty dictionary therefore still enables scroll/swipe tracking and view updates; set a flag explicitly to `false` to disable it.
