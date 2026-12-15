@@ -23,6 +23,8 @@ internal final class RemoteLogger: LoggerProtocol, Sendable {
         let eventMapper: LogEventMapper?
         /// Sampler for remote logger. Default is using `100.0` sampling rate.
         let sampler: Sampler
+        /// Masks sensitive values in logs, after `eventMapper`. `nil` when masking is off.
+        var sensitiveDataMasker: SensitiveDataMasker? = nil
     }
 
     /// Logs feature scope.
@@ -163,7 +165,8 @@ internal final class RemoteLogger: LoggerProtocol, Sendable {
                 service: self.configuration.service ?? context.service,
                 loggerName: self.configuration.name,
                 networkInfoEnabled: self.configuration.networkInfoEnabled,
-                eventMapper: self.configuration.eventMapper
+                eventMapper: self.configuration.eventMapper,
+                sensitiveDataMasker: self.configuration.sensitiveDataMasker
             )
 
             builder.createLogEvent(
