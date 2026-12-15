@@ -81,7 +81,8 @@ public class Recorder: Recording {
         snapshotProcessor: SnapshotProcessing,
         additionalNodeRecorders: [NodeRecorder],
         core: KubesenseCoreProtocol,
-        featureFlags: SessionReplay.Configuration.FeatureFlags
+        featureFlags: SessionReplay.Configuration.FeatureFlags,
+        privacySelectors: PrivacySelectorMatcher? = nil
     ) throws {
         let windowObserver = KeyWindowObserver()
         let viewTreeSnapshotProducer = WindowViewTreeSnapshotProducer(
@@ -92,7 +93,8 @@ public class Recorder: Recording {
                 ),
                 idsGenerator: NodeIDGenerator(),
                 core: core,
-                featureFlags: featureFlags
+                featureFlags: featureFlags,
+                privacySelectors: privacySelectors
             )
         )
         let touchSnapshotProducer = WindowTouchSnapshotProducer(windowObserver: windowObserver)

@@ -94,6 +94,7 @@ public enum SessionReplay {
         if let startRecordingImmediately = core.remoteConfigDocument.bool(RemoteConfigSection.sessionReplay, "startRecordingImmediately") {
             configuration.startRecordingImmediately = startRecordingImmediately
         }
+        configuration.privacySelectors = configuration.privacySelectors.merged(withRemote: core.remoteConfigDocument)
 
         guard configuration.replaySampleRate > 0 else {
             return

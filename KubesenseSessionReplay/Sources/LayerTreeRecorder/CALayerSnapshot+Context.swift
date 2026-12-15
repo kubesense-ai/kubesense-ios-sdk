@@ -17,6 +17,8 @@ extension CALayerSnapshot {
         let textAndInputPrivacyLevel: TextAndInputPrivacyLevel
         let imagePrivacyLevel: ImagePrivacyLevel
         let heatmapsEnabled: Bool
+        /// Privacy levels assigned to views by their accessibility identifier, or `nil` when none is configured.
+        let privacySelectors: PrivacySelectorMatcher?
 
         /// Weak references to web views found while capturing the layer tree.
         let webViewCache: NSHashTable<WKWebView>
@@ -29,13 +31,15 @@ extension CALayerSnapshot {
             imagePrivacyLevel: ImagePrivacyLevel,
             heatmapsEnabled: Bool = false,
             webViewCache: NSHashTable<WKWebView> = .weakObjects(),
-            embeddedContentViewCache: NSHashTable<UIView> = .weakObjects()
+            embeddedContentViewCache: NSHashTable<UIView> = .weakObjects(),
+            privacySelectors: PrivacySelectorMatcher? = nil
         ) {
             self.textAndInputPrivacyLevel = textAndInputPrivacyLevel
             self.imagePrivacyLevel = imagePrivacyLevel
             self.heatmapsEnabled = heatmapsEnabled
             self.webViewCache = webViewCache
             self.embeddedContentViewCache = embeddedContentViewCache
+            self.privacySelectors = privacySelectors
         }
     }
 }

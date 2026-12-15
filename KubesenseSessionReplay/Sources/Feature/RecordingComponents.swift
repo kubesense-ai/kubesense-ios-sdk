@@ -83,7 +83,8 @@ internal struct RecordingComponents {
             snapshotProcessor: snapshotProcessor,
             additionalNodeRecorders: configuration._additionalNodeRecorders,
             core: core,
-            featureFlags: configuration.featureFlags
+            featureFlags: configuration.featureFlags,
+            privacySelectors: PrivacySelectorMatcher(configuration.privacySelectors)
         )
 
         let scheduler = ScreenChangeScheduler(minimumInterval: 0.1, telemetry: telemetry)
@@ -147,7 +148,8 @@ internal struct RecordingComponents {
         let layerRecorder = LayerRecorder(
             snapshotBuilder: LayerTreeSnapshotBuilder(
                 layerProvider: keyWindowObserver,
-                heatmapsEnabled: configuration.featureFlags[.heatmaps]
+                heatmapsEnabled: configuration.featureFlags[.heatmaps],
+                privacySelectors: PrivacySelectorMatcher(configuration.privacySelectors)
             ),
             uiApplicationSwizzler: try UIApplicationSwizzler(handler: touchSnapshotProducer),
             touchSnapshotProducer: touchSnapshotProducer,
