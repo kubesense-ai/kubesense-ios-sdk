@@ -55,19 +55,23 @@ internal class SnapshotProcessor: SnapshotProcessing {
     var interceptWireframes: (([SRWireframe]) -> Void)? = nil
 
     private let srContextPublisher: SRContextPublisher
+    /// Censors sensitive data in recorded text, or `nil` when sensitive data masking is disabled.
+    private let sensitiveDataMasker: SensitiveDataMasker?
 
     init(
         queue: Queue,
         recordWriter: RecordWriting,
         resourceProcessor: ResourceProcessing,
         srContextPublisher: SRContextPublisher,
-        telemetry: Telemetry
+        telemetry: Telemetry,
+        sensitiveDataMasker: SensitiveDataMasker? = nil
     ) {
         self.queue = queue
         self.recordWriter = recordWriter
         self.resourceProcessor = resourceProcessor
         self.srContextPublisher = srContextPublisher
         self.telemetry = telemetry
+        self.sensitiveDataMasker = sensitiveDataMasker
         self.recordsBuilder = RecordsBuilder(telemetry: telemetry)
     }
 
@@ -93,6 +97,10 @@ internal class SnapshotProcessor: SnapshotProcessing {
 
         // Build hidden slot wireframes and place them at the beginning.
         wireframes = builder.hiddenWebViewWireframes() + builder.hiddenEmbeddedContentWireframes() + wireframes
+
+        if let sensitiveDataMasker {
+            wireframes = sensitiveDataMasker.censorText(in: wireframes)
+        }
 
         interceptWireframes?(wireframes)
 
