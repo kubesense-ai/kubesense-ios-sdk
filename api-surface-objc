@@ -69,7 +69,14 @@ public final class objc_Configuration: NSObject
     public var backgroundTasksEnabled: Bool
     public var remoteConfigurationEnabled: Bool
     public var remoteConfigurationRefreshPeriod: TimeInterval
+    public var sensitiveDataMasking: objc_SensitiveDataMasking
     public init(clientToken: String, env: String)
+public final class objc_SensitiveDataMasking: NSObject
+    public init(detectors: [String]?, patterns: [Any])
+    public static func defaultMasking() -> objc_SensitiveDataMasking
+    public static func disabled() -> objc_SensitiveDataMasking
+    public var detectors: [String]?
+    public var patterns: [Any]
 public final class objc_URLSessionInstrumentationConfiguration: NSObject
     public init(delegateClass: URLSessionDataDelegate.Type)
     public func setFirstPartyHostsTracing(_ firstPartyHostsTracing: objc_URLSessionInstrumentationFirstPartyHostsTracing)
@@ -4175,8 +4182,15 @@ public final class objc_SessionReplayConfiguration: NSObject
     @objc public var touchPrivacyLevel: objc_TouchPrivacyLevel
     @objc public var startRecordingImmediately: Bool
     @objc public var featureFlags: [String: Bool]
+    @objc public var privacySelectors: objc_SessionReplayPrivacySelectors
     public required init(replaySampleRate: Float,textAndInputPrivacyLevel: objc_TextAndInputPrivacyLevel,imagePrivacyLevel: objc_ImagePrivacyLevel,touchPrivacyLevel: objc_TouchPrivacyLevel,featureFlags: [String: Bool]?)
     public convenience init(replaySampleRate: Float,textAndInputPrivacyLevel: objc_TextAndInputPrivacyLevel,imagePrivacyLevel: objc_ImagePrivacyLevel,touchPrivacyLevel: objc_TouchPrivacyLevel)
+public final class objc_SessionReplayPrivacySelectors: NSObject
+    public var hidden: [String]
+    public var mask: [String]
+    public var allow: [String]
+    public init(hidden: [String], mask: [String], allow: [String])
+    override public convenience init()
 public enum objc_TextAndInputPrivacyLevel: Int
     case maskSensitiveInputs
     case maskAllInputs

@@ -30,7 +30,9 @@ def add(path, sibling, newname):
     m = re.search(r'\t\t(\w{24}) /\* ' + re.escape(sibling) + r' \*/ = \{isa = PBXFileReference; ([^\n]*)\};\n', text)
     assert m, sibling
     sib_ref = m.group(1)
-    attrs = m.group(2).replace(f'path = {sibling};', f'path = {newname};')
+    # pbxproj strings with characters other than [A-Za-z0-9._/] must be quoted (`Foo+Bar.swift`).
+    quoted = newname if re.fullmatch(r'[A-Za-z0-9._/]+', newname) else f'"{newname}"'
+    attrs = re.sub(r'path = (?:"' + re.escape(sibling) + r'"|' + re.escape(sibling) + r');', f'path = {quoted};', m.group(2))
     ref = new_id(text, 'ref' + newname)
     text = text[:m.end()] + f'\t\t{ref} /* {newname} */ = {{isa = PBXFileReference; {attrs}}};\n' + text[m.end():]
     # group children

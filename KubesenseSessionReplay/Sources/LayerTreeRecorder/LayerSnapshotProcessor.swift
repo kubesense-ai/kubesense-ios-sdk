@@ -26,6 +26,8 @@ internal final class LayerSnapshotProcessor: LayerSnapshotProcessing {
     private let replayContextPublisher: SRContextPublisher
     private let heatmapIdentifierRegistry: (any HeatmapIdentifierRegistry)?
     private let telemetry: Telemetry
+    /// Censors sensitive data in recorded text, or `nil` when sensitive data masking is disabled.
+    private let sensitiveDataMasker: SensitiveDataMasker?
     private let recordBuilder = LayerRecordBuilder()
 
     private var lastSnapshot: LayerTreeSnapshot?
@@ -38,7 +40,8 @@ internal final class LayerSnapshotProcessor: LayerSnapshotProcessing {
         resourceProcessor: ResourceProcessing,
         replayContextPublisher: SRContextPublisher,
         heatmapIdentifierRegistry: (any HeatmapIdentifierRegistry)?,
-        telemetry: Telemetry
+        telemetry: Telemetry,
+        sensitiveDataMasker: SensitiveDataMasker? = nil
     ) {
         self.queue = queue
         self.recordWriter = recordWriter
@@ -46,6 +49,7 @@ internal final class LayerSnapshotProcessor: LayerSnapshotProcessing {
         self.replayContextPublisher = replayContextPublisher
         self.heatmapIdentifierRegistry = heatmapIdentifierRegistry
         self.telemetry = telemetry
+        self.sensitiveDataMasker = sensitiveDataMasker
     }
 
     func process(
@@ -82,10 +86,12 @@ internal final class LayerSnapshotProcessor: LayerSnapshotProcessing {
             requiresDescendantLookup: true
         )
 
+        let wireframes = sensitiveDataMasker?.censorText(in: output.wireframes) ?? output.wireframes
+
         var records = records(
             from: layerTreeSnapshot,
             compositionTree: output.compositionTree,
-            wireframes: output.wireframes
+            wireframes: wireframes
         )
 
         if let touchSnapshot {
@@ -103,7 +109,7 @@ internal final class LayerSnapshotProcessor: LayerSnapshotProcessing {
 
         lastSnapshot = layerTreeSnapshot
         lastCompositionTree = output.compositionTree
-        lastWireframes = output.wireframes
+        lastWireframes = wireframes
 
         resourceProcessor.process(
             resources: output.resources,

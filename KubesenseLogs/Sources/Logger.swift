@@ -163,7 +163,8 @@ public struct Logger {
                     networkInfoEnabled: configuration.networkInfoEnabled,
                     threshold: configuration.remoteLogThreshold,
                     eventMapper: feature.logEventMapper,
-                    sampler: Sampler(samplingRate: debug ? 100 : configuration.remoteSampleRate)
+                    sampler: Sampler(samplingRate: debug ? 100 : configuration.remoteSampleRate),
+                    sensitiveDataMasker: core.sensitiveDataMasker
                 ),
                 dateProvider: feature.dateProvider,
                 rumContextIntegration: configuration.bundleWithRumEnabled,

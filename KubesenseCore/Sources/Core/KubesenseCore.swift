@@ -62,6 +62,9 @@ internal final class KubesenseCore {
     @ReadWriteLock
     var remoteConfigDocument: RemoteConfigDocument
 
+    /// Masks sensitive values for RUM, Logs and Session Replay, or `nil` when masking is off.
+    let sensitiveDataMasker: SensitiveDataMasker?
+
     /// The typed view of `remoteConfigDocument`, if any.
     @ReadWriteLock
     var remoteConfiguration: RemoteConfiguration?
@@ -99,6 +102,7 @@ internal final class KubesenseCore {
     ///   - applicationVersion: The application version.
     ///   - remoteConfigurationProvider: The remote configuration provider, when remote configuration is enabled.
     ///   - remoteConfigDocument: The remote configuration document cached by a previous launch.
+    ///   - sensitiveDataMasker: Masks sensitive values for RUM, Logs and Session Replay, or `nil` when masking is off.
     init(
         directory: CoreDirectory,
         dateProvider: DateProvider,
@@ -112,12 +116,14 @@ internal final class KubesenseCore {
         backgroundTasksEnabled: Bool,
         isRunFromExtension: Bool = false,
         remoteConfigurationProvider: RemoteConfigurationProvider? = nil,
-        remoteConfigDocument: RemoteConfigDocument = .empty
+        remoteConfigDocument: RemoteConfigDocument = .empty,
+        sensitiveDataMasker: SensitiveDataMasker? = nil
     ) {
         self.directory = directory
         self.dateProvider = dateProvider
         self.remoteConfigurationProvider = remoteConfigurationProvider
         self.remoteConfigDocument = remoteConfigDocument
+        self.sensitiveDataMasker = sensitiveDataMasker
         self.remoteConfiguration = RemoteConfiguration(document: remoteConfigDocument)
         self.performance = performance
         self.httpClient = httpClient

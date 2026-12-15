@@ -75,14 +75,16 @@ internal struct RecordingComponents {
             recordWriter: RecordWriter(core: core),
             resourceProcessor: resourceProcessor,
             srContextPublisher: srContextPublisher,
-            telemetry: telemetry
+            telemetry: telemetry,
+            sensitiveDataMasker: core.sensitiveDataMasker
         )
 
         let recorder = try Recorder(
             snapshotProcessor: snapshotProcessor,
             additionalNodeRecorders: configuration._additionalNodeRecorders,
             core: core,
-            featureFlags: configuration.featureFlags
+            featureFlags: configuration.featureFlags,
+            privacySelectors: PrivacySelectorMatcher(configuration.privacySelectors)
         )
 
         let scheduler = ScreenChangeScheduler(minimumInterval: 0.1, telemetry: telemetry)
@@ -136,7 +138,8 @@ internal struct RecordingComponents {
             heatmapIdentifierRegistry: configuration.featureFlags[.heatmaps]
                 ? core.heatmapIdentifierRegistry
                 : nil,
-            telemetry: telemetry
+            telemetry: telemetry,
+            sensitiveDataMasker: core.sensitiveDataMasker
         )
 
         let keyWindowObserver = KeyWindowObserver()
@@ -145,7 +148,8 @@ internal struct RecordingComponents {
         let layerRecorder = LayerRecorder(
             snapshotBuilder: LayerTreeSnapshotBuilder(
                 layerProvider: keyWindowObserver,
-                heatmapsEnabled: configuration.featureFlags[.heatmaps]
+                heatmapsEnabled: configuration.featureFlags[.heatmaps],
+                privacySelectors: PrivacySelectorMatcher(configuration.privacySelectors)
             ),
             uiApplicationSwizzler: try UIApplicationSwizzler(handler: touchSnapshotProducer),
             touchSnapshotProducer: touchSnapshotProducer,

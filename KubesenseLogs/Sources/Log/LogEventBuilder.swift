@@ -18,6 +18,8 @@ internal struct LogEventBuilder {
     let networkInfoEnabled: Bool
     /// Allows for modifying (or dropping) logs before they get sent.
     let eventMapper: LogEventMapper?
+    /// Masks sensitive values in the log, after `eventMapper`. `nil` when masking is off.
+    var sensitiveDataMasker: SensitiveDataMasker? = nil
 
     /// Creates `LogEvent`.
     ///
@@ -92,7 +94,31 @@ internal struct LogEventBuilder {
             tags: !tags.isEmpty ? Array(tags) : nil
         )
 
-        eventMapper?.map(event: log, callback: callback) ?? callback(log)
+        guard let masker = sensitiveDataMasker else {
+            eventMapper?.map(event: log, callback: callback) ?? callback(log)
+            return
+        }
+        // Masked after the application's mapper, so values the mapper adds are masked too.
+        eventMapper?.map(event: log) { callback(masker.redact($0)) } ?? callback(masker.redact(log))
+    }
+}
+
+extension SensitiveDataMasker {
+    /// Redacts the log fields that carry free text: the message, the error message and stack, and the custom
+    /// attributes the application attached (deeply). Reserved attributes (service, status, date, tags, logger,
+    /// `usr`, account, ids, network info) and the SDK's internal attributes are never touched.
+    func redact(_ log: LogEvent) -> LogEvent {
+        var log = log
+        log.message = redact(log.message)
+        if var error = log.error {
+            error.message = error.message.map { redact($0) }
+            error.stack = error.stack.map { redact($0) }
+            log.error = error
+        }
+        if !log.attributes.userAttributes.isEmpty {
+            log.attributes.userAttributes = redact(attributes: log.attributes.userAttributes)
+        }
+        return log
     }
 }
 

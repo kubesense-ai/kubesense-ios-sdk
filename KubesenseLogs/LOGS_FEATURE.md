@@ -1,7 +1,7 @@
 ---
-last_updated: 2026-09-30
+last_updated: 2026-12-15
 sdk_version: 1.0.0
-verified_against_commit: c7d0eba6b
+verified_against_commit: dd3f0f2
 tracked_files:
   - KubesenseLogs/Sources/Logs.swift
   - KubesenseLogs/Sources/Logger.swift
@@ -156,6 +156,9 @@ logger.error(
 ### Event Modification
 - **`Logs.Configuration.eventMapper`** — `(LogEvent) -> LogEvent?`. Modify or drop log events before upload. Return `nil` to drop. Runs on a background thread; keep it fast.
 - **Error fingerprint**: Set `Logs.Attributes.errorFingerprint` (`"_kubesense.error.fingerprint"`) as a log attribute to set `error.fingerprint` on the log event. Requires an `Error` to be passed to the log call.
+
+### Sensitive Data Masking
+`Kubesense.Configuration.sensitiveDataMasking` (SDK-wide, on by default with the `email` and `credit-card` detectors) redacts matches as `[REDACTED:<detector>]` (`[REDACTED]` for custom patterns) in every log, **after** `eventMapper`: `message`, `error.message`, `error.stack` and the custom attributes (deeply, nested values and arrays included). Reserved fields (`service`, `status`, `date`, tags, `logger.*`, `usr`, ids, network info, the SDK's internal attributes) are never touched. Logs forwarded from other features (such as RUM errors sent as logs) are masked too. `rum.sensitiveDataMasking.detectors` in the remote configuration can add detectors, never remove one. See `KubesenseCore/Sources/SensitiveDataMasking.swift` and `KubesenseLogs/Sources/Log/LogEventBuilder.swift`.
 
 ### Logger Enrichment
 - **Service**: `service` (default: SDK service value) — overrides `service` on log events.

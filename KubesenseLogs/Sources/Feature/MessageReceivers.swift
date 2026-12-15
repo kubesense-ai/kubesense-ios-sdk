@@ -27,7 +27,8 @@ internal struct LogMessageReceiver: FeatureMessageReceiver {
                 service: log.service ?? context.service,
                 loggerName: log.logger,
                 networkInfoEnabled: log.networkInfoEnabled ?? false,
-                eventMapper: logEventMapper
+                eventMapper: logEventMapper,
+                sensitiveDataMasker: core.sensitiveDataMasker
             )
 
             builder.createLogEvent(
