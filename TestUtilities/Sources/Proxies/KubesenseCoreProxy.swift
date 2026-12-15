@@ -78,6 +78,7 @@ public final class KubesenseCoreProxy: KubesenseCoreProtocol {
 
     public var remoteConfiguration: RemoteConfiguration? { core.remoteConfiguration }
     public var remoteConfigDocument: RemoteConfigDocument { core.remoteConfigDocument }
+    public var sensitiveDataMasker: SensitiveDataMasker? { core.sensitiveDataMasker }
 
     public func register<T>(feature: T) throws where T: KubesenseFeature {
         try core.register(feature: feature)

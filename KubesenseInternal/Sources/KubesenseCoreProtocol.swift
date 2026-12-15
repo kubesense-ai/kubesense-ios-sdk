@@ -30,6 +30,11 @@ public protocol KubesenseCoreProtocol: AnyObject, MessageSending, AdditionalCont
     /// (feature switches, Logs, Flags, the RUM session sample rate, ...).
     var remoteConfigDocument: RemoteConfigDocument { get }
 
+    /// Masks sensitive values in RUM events, logs and Session Replay text, built from
+    /// `Kubesense.Configuration.sensitiveDataMasking` and the remote configuration document at initialization.
+    /// `nil` when masking is off, so features skip it entirely.
+    var sensitiveDataMasker: SensitiveDataMasker? { get }
+
     // Remove `KubesenseCoreProtocol` conformance to `MessageSending` and `BaggageSharing` once
     // all features are migrated to depend on `FeatureScope` interface.
 
@@ -74,6 +79,9 @@ public protocol KubesenseCoreProtocol: AnyObject, MessageSending, AdditionalCont
 extension KubesenseCoreProtocol {
     /// Cores that do not load a remote configuration carry none.
     public var remoteConfigDocument: RemoteConfigDocument { .empty }
+
+    /// Cores built without the SDK configuration mask nothing.
+    public var sensitiveDataMasker: SensitiveDataMasker? { nil }
 
     /// Returns a `KubesenseFeature` conforming type from the
     /// Feature registry.

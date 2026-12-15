@@ -122,4 +122,42 @@ struct RemoteConfigDocumentTests {
         #expect(configuration.trace?.tracedHosts == nil)
         #expect(configuration.profiling?.applicationLaunchSampleRate == 15)
     }
+
+    // MARK: - String lists
+
+    @Test("Reads the privacy selectors and masking detectors, one level below a section")
+    func readsStringLists() {
+        let document = parse("""
+        {
+          "rum": {
+            "privacySelectors": { "hidden": ["card_*", 1, "", null, "pin"], "mask": [], "allow": "oops" },
+            "sensitiveDataMasking": { "detectors": ["email", "phone"], "patterns": ["[0-9]+"] }
+          }
+        }
+        """)
+        #expect(document.stringList("rum", "privacySelectors", "hidden") == ["card_*", "pin"])
+        #expect(document.stringList("rum", "privacySelectors", "mask") == nil)
+        #expect(document.stringList("rum", "privacySelectors", "allow") == nil)
+        #expect(document.stringList("rum", "sensitiveDataMasking", "detectors") == ["email", "phone"])
+        #expect(document.stringList("rum", "missing", "detectors") == nil)
+        #expect(document.stringList("missing", "privacySelectors", "hidden") == nil)
+    }
+
+    @Test("Unexpected shapes are ignored, never fatal")
+    func stringListsAreStrict() {
+        let document = parse("""
+        {
+          "rum": {
+            "privacySelectors": ["hidden"],
+            "sensitiveDataMasking": { "detectors": { "email": true }, "deeper": { "a": { "b": ["c"] } } },
+            "sessionSampleRate": 50
+          }
+        }
+        """)
+        #expect(document.stringList("rum", "privacySelectors", "hidden") == nil)
+        #expect(document.stringList("rum", "sensitiveDataMasking", "detectors") == nil)
+        #expect(document.stringList("rum", "sensitiveDataMasking", "deeper") == nil)
+        #expect(document.stringList("rum", "sessionSampleRate", "x") == nil)
+        #expect(document.sampleRate("rum", "sessionSampleRate") == 50)
+    }
 }

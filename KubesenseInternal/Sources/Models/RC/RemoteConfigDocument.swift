@@ -10,7 +10,9 @@ import Foundation
 /// `GET /rum/api/v1/sdk-config`.
 ///
 /// The document is a two-level JSON object: named sections (`"rum"`, `"sessionReplay"`, `"logs"`,
-/// `"trace"`, `"flags"`, `"profiling"`, `"core"`, `"features"`) holding scalar values:
+/// `"trace"`, `"flags"`, `"profiling"`, `"core"`, `"features"`) holding scalar values. A few settings are
+/// one level deeper, as objects of string lists (`rum.privacySelectors`, `rum.sensitiveDataMasking`); they
+/// are read with `stringList(_:_:_:)`, and nothing deeper is kept:
 ///
 /// ```json
 /// {
@@ -27,14 +29,18 @@ import Foundation
 ///
 /// This is the same document, with the same keys, as the Kubesense Android SDK's `RemoteConfigDocument`.
 public struct RemoteConfigDocument: Equatable, Sendable {
-    /// A scalar value of the document.
+    /// A value of the document.
     public enum Value: Equatable, Sendable {
         case bool(Bool)
         case number(Double)
         case string(String)
+        /// A JSON array, reduced to its string entries (other entries are dropped).
+        case strings([String])
+        /// A JSON object one level below a section, holding scalars and string lists only.
+        case object([String: Value])
     }
 
-    /// The sections of the document, each holding its scalar values by key.
+    /// The sections of the document, each holding its values by key.
     public let sections: [String: [String: Value]]
 
     /// Whether this document carries no remote values at all (missing or unusable cache).
@@ -61,7 +67,7 @@ public struct RemoteConfigDocument: Equatable, Sendable {
             }
             var values: [String: Value] = [:]
             for (key, raw) in object {
-                if let value = Value(json: raw) {
+                if let value = Value(json: raw) ?? Value(nestedObjectJSON: raw) {
                     values[key] = value
                 }
             }
@@ -119,6 +125,18 @@ public struct RemoteConfigDocument: Equatable, Sendable {
         return value
     }
 
+    /// Reads a list of strings one level below a section, such as `rum.privacySelectors.mask`, or `nil` when
+    /// absent, not an object holding an array, or holding no non-empty string. Entries that are not strings,
+    /// and empty strings, are dropped.
+    public func stringList(_ section: String, _ key: String, _ field: String) -> [String]? {
+        guard case let .object(object)? = sections[section]?[key],
+              case let .strings(strings)? = object[field] else {
+            return nil
+        }
+        let nonEmpty = strings.filter { !$0.isEmpty }
+        return nonEmpty.isEmpty ? nil : nonEmpty
+    }
+
     /// Reads a string and maps it through `values`, comparing names case-insensitively. An unknown
     /// name answers `nil`, so that it falls back to the SDK default rather than failing.
     ///
@@ -148,9 +166,26 @@ extension RemoteConfigDocument.Value {
             }
         case let string as String:
             self = .string(string)
+        case let array as [Any]:
+            self = .strings(array.compactMap { $0 as? String })
         default:
             return nil
         }
+    }
+
+    /// Reads a JSON object found inside a section. Only its scalars and arrays are kept: deeper objects are
+    /// dropped, so the document stays bounded whatever the collector serves.
+    init?(nestedObjectJSON json: Any) {
+        guard let object = json as? [String: Any] else {
+            return nil
+        }
+        var values: [String: RemoteConfigDocument.Value] = [:]
+        for (key, raw) in object {
+            if let value = RemoteConfigDocument.Value(json: raw) {
+                values[key] = value
+            }
+        }
+        self = .object(values)
     }
 }
 

@@ -38,6 +38,7 @@ public final class FeatureRegistrationCoreMock: KubesenseCoreProtocol, Sendable 
 
     public var remoteConfiguration: RemoteConfiguration? = nil
     public var remoteConfigDocument: RemoteConfigDocument = .empty
+    public var sensitiveDataMasker: SensitiveDataMasker? = nil
 
     // MARK: - Supported
 

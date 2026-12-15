@@ -109,6 +109,8 @@
 		115792EC2F4608A200AEE829 /* BinaryImageResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115792EB2F4608A200AEE829 /* BinaryImageResolverTests.swift */; };
 		1157930A2F51F05100AEE829 /* binary_image_resolver_testing.h in Headers */ = {isa = PBXBuildFile; fileRef = 115793092F51F05100AEE829 /* binary_image_resolver_testing.h */; };
 		11582D80302DF335003E3106 /* AttributesSanitizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11582D7F302DF335003E3106 /* AttributesSanitizerTests.swift */; };
+		8E71031B76C70E7503907101 /* SensitiveDataMaskingVectors.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABFC630D9576CA9764BE7179 /* SensitiveDataMaskingVectors.swift */; };
+		A27EC82CD5B014663ABC4C11 /* SensitiveDataMaskerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B6B1BD1586DC97228ADEFE4 /* SensitiveDataMaskerTests.swift */; };
 		115F480C2E0BFE11006FAB07 /* DeterministicSamplerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115F480A2E0BFE02006FAB07 /* DeterministicSamplerTests.swift */; };
 		116232382F866ACF00F20ABC /* OperationMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118848522F6C4E0C008D2919 /* OperationMessage.swift */; };
 		1162323A2F866B4000F20ABC /* MockThread.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2D0E2182E40E34A00BA4113 /* MockThread.swift */; };
@@ -272,6 +274,7 @@
 		11EA5C222DC27F7600E8DFA2 /* Logs+objc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EA5C1D2DC27F7600E8DFA2 /* Logs+objc.swift */; };
 		11EA5C272DC288DD00E8DFA2 /* RUM+objc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EA5C232DC288DD00E8DFA2 /* RUM+objc.swift */; };
 		11EA5C2E2DC3CCA500E8DFA2 /* KubesenseConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EA5C2C2DC3CC9900E8DFA2 /* KubesenseConfiguration.swift */; };
+		C1960F1FA511D3AAC80791EF /* SensitiveDataMasking.swift in Sources */ = {isa = PBXBuildFile; fileRef = C09A735777E2661342D283B5 /* SensitiveDataMasking.swift */; };
 		11EA5C342DC5077500E8DFA2 /* InternalLogger+objc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EA5C322DC5077000E8DFA2 /* InternalLogger+objc.swift */; };
 		11F55FCE2DCBB4F600DE4944 /* URLSessionInstrumentation+objc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11BBF8E52DC1292700875558 /* URLSessionInstrumentation+objc.swift */; };
 		11F55FD42DCBB61A00DE4944 /* TracingHeaderType+objc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EA5C2F2DC4FE4500E8DFA2 /* TracingHeaderType+objc.swift */; };
@@ -1084,6 +1087,8 @@
 		D23039F5298D5236001A1FA3 /* AnyEncodable.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23039C9298D5235001A1FA3 /* AnyEncodable.swift */; };
 		D23039F6298D5236001A1FA3 /* Attributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23039CB298D5235001A1FA3 /* Attributes.swift */; };
 		D23039F7298D5236001A1FA3 /* AttributesSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23039CC298D5235001A1FA3 /* AttributesSanitizer.swift */; };
+		4B3F3E9EFDFCE460CD203096 /* SensitiveDataMasker+Attributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64562AE62D0B249C6A0A5B42 /* SensitiveDataMasker+Attributes.swift */; };
+		0EA985A3AB6F558494B3761D /* SensitiveDataMasker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B15ED32412E182C1D33345F /* SensitiveDataMasker.swift */; };
 		D23039F8298D5236001A1FA3 /* InternalLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23039CE298D5235001A1FA3 /* InternalLogger.swift */; };
 		D23039F9298D5236001A1FA3 /* CoreLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23039CF298D5235001A1FA3 /* CoreLogger.swift */; };
 		D23039FA298D5236001A1FA3 /* Telemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = D23039D0298D5235001A1FA3 /* Telemetry.swift */; };
@@ -2053,6 +2058,8 @@
 		115792EB2F4608A200AEE829 /* BinaryImageResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryImageResolverTests.swift; sourceTree = "<group>"; };
 		115793092F51F05100AEE829 /* binary_image_resolver_testing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = binary_image_resolver_testing.h; sourceTree = "<group>"; };
 		11582D7F302DF335003E3106 /* AttributesSanitizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttributesSanitizerTests.swift; sourceTree = "<group>"; };
+		ABFC630D9576CA9764BE7179 /* SensitiveDataMaskingVectors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataMaskingVectors.swift; sourceTree = "<group>"; };
+		4B6B1BD1586DC97228ADEFE4 /* SensitiveDataMaskerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataMaskerTests.swift; sourceTree = "<group>"; };
 		115F480A2E0BFE02006FAB07 /* DeterministicSamplerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeterministicSamplerTests.swift; sourceTree = "<group>"; };
 		1162323D2F87D8F600F20ABC /* ProfilingContextMessageReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilingContextMessageReceiver.swift; sourceTree = "<group>"; };
 		1162323F2F87FA5D00F20ABC /* ProfilingSamplerProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilingSamplerProvider.swift; sourceTree = "<group>"; };
@@ -2185,6 +2192,7 @@
 		11EA5C1E2DC27F7600E8DFA2 /* LogsDataModels+objc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LogsDataModels+objc.swift"; sourceTree = "<group>"; };
 		11EA5C232DC288DD00E8DFA2 /* RUM+objc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RUM+objc.swift"; sourceTree = "<group>"; };
 		11EA5C2C2DC3CC9900E8DFA2 /* KubesenseConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KubesenseConfiguration.swift; sourceTree = "<group>"; };
+		C09A735777E2661342D283B5 /* SensitiveDataMasking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataMasking.swift; sourceTree = "<group>"; };
 		11EA5C2F2DC4FE4500E8DFA2 /* TracingHeaderType+objc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TracingHeaderType+objc.swift"; sourceTree = "<group>"; };
 		11EA5C322DC5077000E8DFA2 /* InternalLogger+objc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "InternalLogger+objc.swift"; sourceTree = "<group>"; };
 		11F55FD82DCE183500DE4944 /* RUMDataModels+objc.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RUMDataModels+objc.swift"; sourceTree = "<group>"; };
@@ -3116,6 +3124,8 @@
 		D23039C9298D5235001A1FA3 /* AnyEncodable.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnyEncodable.swift; sourceTree = "<group>"; };
 		D23039CB298D5235001A1FA3 /* Attributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Attributes.swift; sourceTree = "<group>"; };
 		D23039CC298D5235001A1FA3 /* AttributesSanitizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AttributesSanitizer.swift; sourceTree = "<group>"; };
+		64562AE62D0B249C6A0A5B42 /* SensitiveDataMasker+Attributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "SensitiveDataMasker+Attributes.swift"; sourceTree = "<group>"; };
+		5B15ED32412E182C1D33345F /* SensitiveDataMasker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SensitiveDataMasker.swift; sourceTree = "<group>"; };
 		D23039CE298D5235001A1FA3 /* InternalLogger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InternalLogger.swift; sourceTree = "<group>"; };
 		D23039CF298D5235001A1FA3 /* CoreLogger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CoreLogger.swift; sourceTree = "<group>"; };
 		D23039D0298D5235001A1FA3 /* Telemetry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Telemetry.swift; sourceTree = "<group>"; };
@@ -4995,6 +5005,7 @@
 				D2FB125C292FBB56005B13F8 /* Kubesense+Internal.swift */,
 				11BBF8DE2DC1268800875558 /* Kubesense+objc.swift */,
 				11EA5C2C2DC3CC9900E8DFA2 /* KubesenseConfiguration.swift */,
+				C09A735777E2661342D283B5 /* SensitiveDataMasking.swift */,
 				11BBF8DF2DC1268800875558 /* KubesenseConfiguration+objc.swift */,
 				61BB2B1A244A185D009F3F56 /* PerformancePreset.swift */,
 				E1D5AEA624B4D45A007F194B /* Versioning.swift */,
@@ -6787,6 +6798,8 @@
 			children = (
 				D23039CB298D5235001A1FA3 /* Attributes.swift */,
 				D23039CC298D5235001A1FA3 /* AttributesSanitizer.swift */,
+				64562AE62D0B249C6A0A5B42 /* SensitiveDataMasker+Attributes.swift */,
+				5B15ED32412E182C1D33345F /* SensitiveDataMasker.swift */,
 				96E746A62F30E317006B3419 /* AttributeEncoding.swift */,
 				11831520302CB93D006C664A /* AttributeEncodingRecovery.swift */,
 			);
@@ -7326,6 +7339,8 @@
 				D2A783D629A530B4003B03BB /* Utils */,
 				B1EB089E0D4DAF6EF03C6AA0 /* Heatmaps */,
 				11582D7F302DF335003E3106 /* AttributesSanitizerTests.swift */,
+				ABFC630D9576CA9764BE7179 /* SensitiveDataMaskingVectors.swift */,
+				4B6B1BD1586DC97228ADEFE4 /* SensitiveDataMaskerTests.swift */,
 			);
 			name = KubesenseInternalTests;
 			path = ../KubesenseInternal/Tests;
@@ -8662,6 +8677,7 @@
 				61D3E0D3277B23F1008BE766 /* KronosDNSResolver.swift in Sources */,
 				D2DC4BF627F484AA00E4FB96 /* DataEncryption.swift in Sources */,
 				11EA5C2E2DC3CCA500E8DFA2 /* KubesenseConfiguration.swift in Sources */,
+				C1960F1FA511D3AAC80791EF /* SensitiveDataMasking.swift in Sources */,
 				D2FB1254292E0E96005B13F8 /* TrackingConsentPublisher.swift in Sources */,
 				61D3E0D6277B23F1008BE766 /* KronosClock.swift in Sources */,
 				09D2859B3029CCCF00CA8AE5 /* NSWorkspace+AppStateUtilities.swift in Sources */,
@@ -9309,6 +9325,8 @@
 				D2CC33E92FBEF4A400377194 /* RCDataModels.swift in Sources */,
 				A6E01794AFCBDCF6289FC801 /* RemoteConfigDocument.swift in Sources */,
 				D23039F7298D5236001A1FA3 /* AttributesSanitizer.swift in Sources */,
+				4B3F3E9EFDFCE460CD203096 /* SensitiveDataMasker+Attributes.swift in Sources */,
+				0EA985A3AB6F558494B3761D /* SensitiveDataMasker.swift in Sources */,
 				D23039EB298D5236001A1FA3 /* KubesenseFeature.swift in Sources */,
 				D2BEEDBA2B33638F0065F3AC /* NetworkInstrumentationSwizzler.swift in Sources */,
 				1166C59C2F76D827008E34BC /* LongTaskMessage.swift in Sources */,
@@ -9961,6 +9979,8 @@
 				D2A783DA29A530EF003B03BB /* SwiftExtensionsTests.swift in Sources */,
 				96E746AA2F30E535006B3419 /* AttributeEncodingTests.swift in Sources */,
 				11582D80302DF335003E3106 /* AttributesSanitizerTests.swift in Sources */,
+				8E71031B76C70E7503907101 /* SensitiveDataMaskingVectors.swift in Sources */,
+				A27EC82CD5B014663ABC4C11 /* SensitiveDataMaskerTests.swift in Sources */,
 				D2D36DCB2AC6DCCA0021F28A /* KubesenseCoreProtocolTests.swift in Sources */,
 				D2160CD429C0DF6700FAA9A5 /* NetworkInstrumentationFeatureTests.swift in Sources */,
 				D263BCB629DB014900FA0E21 /* TimeInterval+ConvenienceTests.swift in Sources */,

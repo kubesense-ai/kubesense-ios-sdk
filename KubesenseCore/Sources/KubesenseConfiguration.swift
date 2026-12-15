@@ -154,6 +154,13 @@ extension Kubesense {
         /// Six hours by default.
         public var remoteConfigurationRefreshPeriod: TimeInterval
 
+        /// Masks sensitive values (email addresses, card numbers, ...) in RUM events, logs and Session Replay text.
+        ///
+        /// One setting covers every feature. The remote configuration can add detectors to it, never remove any.
+        ///
+        /// `.default` by default: the `email` and `credit-card` detectors. Use `.disabled` to turn masking off.
+        public var sensitiveDataMasking: SensitiveDataMasking
+
         /// Creates a Kubesense SDK Configuration object.
         ///
         /// - Parameters:
@@ -209,6 +216,9 @@ extension Kubesense {
         ///                                 `true` by default.
         ///
         ///   - remoteConfigurationRefreshPeriod: How often the remote configuration is re-fetched. Six hours by default.
+        ///
+        ///   - sensitiveDataMasking:       Masks sensitive values in RUM events, logs and Session Replay text.
+        ///                                 `.default` (the `email` and `credit-card` detectors) by default.
         public init(
             clientToken: String,
             env: String,
@@ -225,7 +235,8 @@ extension Kubesense {
             backgroundTasksEnabled: Bool = false,
             kubesenseRumEndpoint: String? = nil,
             remoteConfigurationEnabled: Bool = true,
-            remoteConfigurationRefreshPeriod: TimeInterval = Configuration.defaultRemoteConfigurationRefreshPeriod
+            remoteConfigurationRefreshPeriod: TimeInterval = Configuration.defaultRemoteConfigurationRefreshPeriod,
+            sensitiveDataMasking: SensitiveDataMasking = .default
         ) {
             self.clientToken = clientToken
             self.env = env
@@ -243,6 +254,7 @@ extension Kubesense {
             self.kubesenseRumEndpoint = kubesenseRumEndpoint
             self.remoteConfigurationEnabled = remoteConfigurationEnabled
             self.remoteConfigurationRefreshPeriod = remoteConfigurationRefreshPeriod
+            self.sensitiveDataMasking = sensitiveDataMasking
         }
 
         /// The default interval between two fetches of the remote configuration: six hours.
