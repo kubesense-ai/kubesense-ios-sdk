@@ -75,7 +75,8 @@ internal struct RecordingComponents {
             recordWriter: RecordWriter(core: core),
             resourceProcessor: resourceProcessor,
             srContextPublisher: srContextPublisher,
-            telemetry: telemetry
+            telemetry: telemetry,
+            sensitiveDataMasker: core.sensitiveDataMasker
         )
 
         let recorder = try Recorder(
@@ -136,7 +137,8 @@ internal struct RecordingComponents {
             heatmapIdentifierRegistry: configuration.featureFlags[.heatmaps]
                 ? core.heatmapIdentifierRegistry
                 : nil,
-            telemetry: telemetry
+            telemetry: telemetry,
+            sensitiveDataMasker: core.sensitiveDataMasker
         )
 
         let keyWindowObserver = KeyWindowObserver()
