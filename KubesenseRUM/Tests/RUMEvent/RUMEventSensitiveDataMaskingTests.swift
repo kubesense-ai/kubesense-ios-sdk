@@ -1,0 +1,182 @@
+/*
+ * Unless explicitly stated otherwise all files in this repository are licensed under the Apache License Version 2.0.
+ * This product includes software developed at Datadog (https://www.datadoghq.com/).
+ * Kubesense addition to the fork of dd-sdk-ios, see docs/UPSTREAM_SYNC.md.
+ */
+
+import XCTest
+import TestUtilities
+import KubesenseInternal
+@testable import KubesenseRUM
+
+class RUMEventSensitiveDataMaskingTests: XCTestCase {
+    // swiftlint:disable:next implicitly_unwrapped_optional
+    private var masker: SensitiveDataMasker!
+
+    private let email = "john@acme.com"
+    private let redactedEmail = "[REDACTED:email]"
+
+    override func setUpWithError() throws {
+        masker = try XCTUnwrap(SensitiveDataMasker.make(detectors: .defaults, patterns: []))
+    }
+
+    private func context() -> RUMEventAttributes {
+        RUMEventAttributes(contextInfo: [
+            "note": "mail \(email)",
+            "nested": ["list": [email, "ok"]] as [String: [String]],
+            "count": 42,
+        ])
+    }
+
+    private func assertContextRedacted(_ context: RUMEventAttributes?, file: StaticString = #filePath, line: UInt = #line) throws {
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(XCTUnwrap(context))) as? [String: Any],
+            file: file,
+            line: line
+        )
+        XCTAssertEqual(json["note"] as? String, "mail \(redactedEmail)", file: file, line: line)
+        XCTAssertEqual((json["nested"] as? [String: [String]])?["list"], [redactedEmail, "ok"], file: file, line: line)
+        XCTAssertEqual(json["count"] as? Int, 42, file: file, line: line)
+    }
+
+    // MARK: - Fields
+
+    func testItRedactsViewEventFields() throws {
+        var event: RUMViewEvent = .mockRandom()
+        event.view.name = "Profile \(email)"
+        event.view.url = "app://profile?email=\(email)"
+        event.view.referrer = "app://home/\(email)"
+        event.view.performance = .init(lcp: .init(resourceUrl: "https://cdn.io/\(email)/a.png", timestamp: 1))
+        event.context = context()
+        event.usr = RUMUser(email: email, id: "user-\(email)", name: email, usrInfo: ["mail": email])
+
+        let redacted = masker.redact(event)
+
+        XCTAssertEqual(redacted.view.name, "Profile \(redactedEmail)")
+        XCTAssertEqual(redacted.view.url, "app://profile?email=\(redactedEmail)")
+        XCTAssertEqual(redacted.view.referrer, "app://home/\(redactedEmail)")
+        XCTAssertEqual(redacted.view.performance?.lcp?.resourceUrl, "https://cdn.io/\(redactedEmail)/a.png")
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.usr?.email, email, "`usr` is never masked")
+        XCTAssertEqual(redacted.usr?.id, "user-\(email)")
+        XCTAssertEqual(redacted.usr?.usrInfo["mail"] as? String, email)
+        XCTAssertEqual(redacted.view.id, event.view.id)
+        XCTAssertEqual(redacted.date, event.date)
+    }
+
+    func testItKeepsMissingFieldsMissing() {
+        var event: RUMViewEvent = .mockRandom()
+        event.view.name = nil
+        event.view.referrer = nil
+        event.view.performance = nil
+        event.context = nil
+
+        let redacted = masker.redact(event)
+
+        XCTAssertNil(redacted.view.name)
+        XCTAssertNil(redacted.view.referrer)
+        XCTAssertNil(redacted.view.performance)
+        XCTAssertNil(redacted.context)
+    }
+
+    func testItRedactsErrorEventFields() throws {
+        var event: RUMErrorEvent = .mockRandom()
+        event.view.url = "app://\(email)"
+        event.error.message = "Failed for \(email)"
+        event.error.stack = "at 4111 1111 1111 1111"
+        event.error.handlingStack = "handled \(email)"
+        event.error.resource = .init(method: .get, statusCode: 500, url: "https://api.io/u/\(email)")
+        event.error.causes = [.init(message: "cause \(email)", source: .source, stack: "stack \(email)")]
+        event.context = context()
+
+        let redacted = masker.redact(event)
+
+        XCTAssertEqual(redacted.view.url, "app://\(redactedEmail)")
+        XCTAssertEqual(redacted.error.message, "Failed for \(redactedEmail)")
+        XCTAssertEqual(redacted.error.stack, "at [REDACTED:credit-card]")
+        XCTAssertEqual(redacted.error.handlingStack, "handled \(redactedEmail)")
+        XCTAssertEqual(redacted.error.resource?.url, "https://api.io/u/\(redactedEmail)")
+        XCTAssertEqual(redacted.error.causes?.first?.message, "cause \(redactedEmail)")
+        XCTAssertEqual(redacted.error.causes?.first?.stack, "stack \(redactedEmail)")
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.error.type, event.error.type)
+        XCTAssertEqual(redacted.error.id, event.error.id)
+    }
+
+    func testItRedactsResourceEventFields() throws {
+        var event: RUMResourceEvent = .mockRandom()
+        event.resource.url = "https://api.io/users?email=\(email)"
+        event.resource.graphql = .init(operationType: .query, variables: #"{"email":"\#(email)"}"#)
+        event.resource.request = .init(headers: .init(headersInfo: ["x-user": email]))
+        event.resource.response = .init(headers: .init(headersInfo: ["x-card": "4111111111111111"]))
+        event.context = context()
+
+        let redacted = masker.redact(event)
+
+        XCTAssertEqual(redacted.resource.url, "https://api.io/users?email=\(redactedEmail)")
+        XCTAssertEqual(redacted.resource.graphql?.variables, #"{"email":"\#(redactedEmail)"}"#)
+        XCTAssertEqual(redacted.resource.request?.headers?.headersInfo, ["x-user": redactedEmail])
+        XCTAssertEqual(redacted.resource.response?.headers?.headersInfo, ["x-card": "[REDACTED:credit-card]"])
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.resource.duration, event.resource.duration)
+    }
+
+    func testItRedactsActionEventFields() throws {
+        var event: RUMActionEvent = .mockAny()
+        event.action.target = .init(name: "Send to \(email)")
+        event.context = context()
+
+        let redacted = masker.redact(event)
+
+        XCTAssertEqual(redacted.action.target?.name, "Send to \(redactedEmail)")
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.action.type, event.action.type)
+    }
+
+    func testItRedactsLongTaskEventCommonFields() throws {
+        var event: RUMLongTaskEvent = .mockRandom()
+        event.view.name = email
+        event.context = context()
+
+        let redacted = masker.redact(event)
+
+        XCTAssertEqual(redacted.view.name, redactedEmail)
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.longTask.duration, event.longTask.duration)
+    }
+
+    func testItLeavesOtherValuesUntouched() {
+        let value = ["message": email]
+        XCTAssertEqual(masker.redactRUMEvent(value), value)
+    }
+
+    // MARK: - Write path
+
+    func testTheFeatureScopeMasksEventsWrittenAfterTheEventMappers() throws {
+        let core = PassthroughCoreMock()
+        let scope = SensitiveDataMaskingFeatureScope(base: core, masker: masker)
+        var event: RUMErrorEvent = .mockRandom()
+        event.error.message = "Failed for \(email)"
+
+        scope.eventWriteContext { _, writer in
+            writer.write(value: event)
+            writer.write(value: ["telemetry": self.email])
+        }
+
+        let written = core.events(ofType: RUMErrorEvent.self)
+        XCTAssertEqual(written.count, 1)
+        XCTAssertEqual(written.first?.error.message, "Failed for \(redactedEmail)")
+        XCTAssertEqual(core.events(ofType: [String: String].self).first, ["telemetry": email])
+    }
+
+    func testRUMFeatureMasksEventsOnlyWhenTheCoreHasAMasker() throws {
+        let maskingCore = PassthroughCoreMock()
+        maskingCore.sensitiveDataMasker = masker
+        let masking = try RUMFeature(in: maskingCore, configuration: .mockAny())
+        XCTAssertTrue(masking.monitor.featureScope is SensitiveDataMaskingFeatureScope)
+
+        let plainCore = PassthroughCoreMock()
+        let plain = try RUMFeature(in: plainCore, configuration: .mockAny())
+        XCTAssertFalse(plain.monitor.featureScope is SensitiveDataMaskingFeatureScope)
+    }
+}
