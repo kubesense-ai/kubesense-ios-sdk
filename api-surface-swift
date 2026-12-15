@@ -68,8 +68,30 @@ public extension Kubesense
         public var backgroundTasksEnabled: Bool
         public var remoteConfigurationEnabled: Bool
         public var remoteConfigurationRefreshPeriod: TimeInterval
-        public init(clientToken: String,env: String,site: KubesenseSite = .prod,service: String? = nil,version: String? = nil,bundle: Bundle = .main,batchSize: BatchSize = .medium,uploadFrequency: UploadFrequency = .average,proxyConfiguration: [AnyHashable: Any]? = nil,encryption: DataEncryption? = nil,serverDateProvider: ServerDateProvider? = nil,batchProcessingLevel: BatchProcessingLevel = .medium,backgroundTasksEnabled: Bool = false,kubesenseRumEndpoint: String? = nil,remoteConfigurationEnabled: Bool = true,remoteConfigurationRefreshPeriod: TimeInterval = Configuration.defaultRemoteConfigurationRefreshPeriod)
+        public var sensitiveDataMasking: SensitiveDataMasking
+        public init(clientToken: String,env: String,site: KubesenseSite = .prod,service: String? = nil,version: String? = nil,bundle: Bundle = .main,batchSize: BatchSize = .medium,uploadFrequency: UploadFrequency = .average,proxyConfiguration: [AnyHashable: Any]? = nil,encryption: DataEncryption? = nil,serverDateProvider: ServerDateProvider? = nil,batchProcessingLevel: BatchProcessingLevel = .medium,backgroundTasksEnabled: Bool = false,kubesenseRumEndpoint: String? = nil,remoteConfigurationEnabled: Bool = true,remoteConfigurationRefreshPeriod: TimeInterval = Configuration.defaultRemoteConfigurationRefreshPeriod,sensitiveDataMasking: SensitiveDataMasking = .default)
         public static let defaultRemoteConfigurationRefreshPeriod: TimeInterval = 6 * 60 * 60
+public enum SensitiveDataDetector: String, CaseIterable
+    case email = "email"
+    case creditCard = "credit-card"
+    case phone = "phone"
+    case usSSN = "us-ssn"
+    case iban = "iban"
+    case ipAddress = "ip-address"
+    case inAadhaar = "in-aadhaar"
+    case inPAN = "in-pan"
+    public static var all: [SensitiveDataDetector]
+    public static var defaults: [SensitiveDataDetector]
+public struct SensitiveDataMasking
+    public enum Pattern: ExpressibleByStringLiteral
+        case regex(NSRegularExpression)
+        case text(String)
+        public init(stringLiteral value: String)
+    public var detectors: [SensitiveDataDetector]?
+    public var patterns: [Pattern]
+    public init(detectors: [SensitiveDataDetector]? = nil, patterns: [Pattern] = [])
+    public static var `default`: SensitiveDataMasking
+    public static var disabled: SensitiveDataMasking
 
 # ----------------------------------
 # API surface for KubesenseLogs:
@@ -1534,7 +1556,8 @@ public enum SessionReplay
         public var touchPrivacyLevel: TouchPrivacyLevel
         public var startRecordingImmediately: Bool
         public var featureFlags: FeatureFlags
-        public init(replaySampleRate: SampleRate = .maxSampleRate,textAndInputPrivacyLevel: TextAndInputPrivacyLevel = .maskAll,imagePrivacyLevel: ImagePrivacyLevel = .maskAll,touchPrivacyLevel: TouchPrivacyLevel = .hide,startRecordingImmediately: Bool = true,featureFlags: FeatureFlags = .defaults)
+        public var privacySelectors: SessionReplay.PrivacySelectors
+        public init(replaySampleRate: SampleRate = .maxSampleRate,textAndInputPrivacyLevel: TextAndInputPrivacyLevel = .maskAll,imagePrivacyLevel: ImagePrivacyLevel = .maskAll,touchPrivacyLevel: TouchPrivacyLevel = .hide,startRecordingImmediately: Bool = true,featureFlags: FeatureFlags = .defaults,privacySelectors: SessionReplay.PrivacySelectors = .none)
         public mutating func setAdditionalNodeRecorders(_ additionalNodeRecorders: [SessionReplayNodeRecorder])
 [?] extension SessionReplay.Configuration
     public typealias FeatureFlags = [FeatureFlag: Bool]
@@ -1555,6 +1578,13 @@ public final class SessionReplayPrivacyOverrides
     public var hide: Bool?
 [?] extension PrivacyOverrides: Equatable
     public static func == (lhs: SessionReplayPrivacyOverrides, rhs: SessionReplayPrivacyOverrides) -> Bool
+[?] extension SessionReplay
+    public struct PrivacySelectors: Equatable
+        public var hidden: [String]
+        public var mask: [String]
+        public var allow: [String]
+        public init(hidden: [String] = [], mask: [String] = [], allow: [String] = [])
+        public static let none = PrivacySelectors()
 public struct SessionReplayPrivacyView<Content: View>: View
     public init(isActive: Bool = true,textAndInputPrivacy: TextAndInputPrivacyLevel? = nil,imagePrivacy: ImagePrivacyLevel? = nil,touchPrivacy: TouchPrivacyLevel? = nil,hide: Bool? = nil,core: KubesenseCoreProtocol = CoreRegistry.default,@ViewBuilder content: @escaping () -> Content)
     public var body: some View
