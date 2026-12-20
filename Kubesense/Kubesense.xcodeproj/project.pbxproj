@@ -1004,6 +1004,7 @@
 		D207319629A522F600ECBF94 /* ConsoleLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6194E4BB2878AF7600EB6307 /* ConsoleLogger.swift */; };
 		D207319729A5232A00ECBF94 /* KubesenseInternal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D23039A5298D513C001A1FA3 /* KubesenseInternal.framework */; };
 		D20731B529A528DA00ECBF94 /* LogEventBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61133BC32423979B00786299 /* LogEventBuilder.swift */; };
+		6D5D03DC31417A71C1B2E23E /* LogEventSensitiveDataMasking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89ECA2753BD53FD38B869689 /* LogEventSensitiveDataMasking.swift */; };
 		D20731C229A528EB00ECBF94 /* LogEventEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61133BC22423979B00786299 /* LogEventEncoder.swift */; };
 		D20731C329A528EB00ECBF94 /* LogEventMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22C1F5B271484B400922024 /* LogEventMapper.swift */; };
 		D20731C529A528EC00ECBF94 /* LogEventSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61133BC42423979B00786299 /* LogEventSanitizer.swift */; };
@@ -2550,6 +2551,7 @@
 		61133BBA2423979B00786299 /* SwiftExtensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SwiftExtensions.swift; sourceTree = "<group>"; };
 		61133BC22423979B00786299 /* LogEventEncoder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogEventEncoder.swift; sourceTree = "<group>"; };
 		61133BC32423979B00786299 /* LogEventBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogEventBuilder.swift; sourceTree = "<group>"; };
+		89ECA2753BD53FD38B869689 /* LogEventSensitiveDataMasking.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogEventSensitiveDataMasking.swift; sourceTree = "<group>"; };
 		61133BC42423979B00786299 /* LogEventSanitizer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LogEventSanitizer.swift; sourceTree = "<group>"; };
 		61133C142423990D00786299 /* KubesenseSDKTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KubesenseSDKTests.swift; sourceTree = "<group>"; };
 		61133C162423990D00786299 /* KubesenseObjcConfigurationTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KubesenseObjcConfigurationTests.swift; sourceTree = "<group>"; };
@@ -5087,6 +5089,7 @@
 			children = (
 				61133BC22423979B00786299 /* LogEventEncoder.swift */,
 				61133BC32423979B00786299 /* LogEventBuilder.swift */,
+				89ECA2753BD53FD38B869689 /* LogEventSensitiveDataMasking.swift */,
 				61133BC42423979B00786299 /* LogEventSanitizer.swift */,
 				615D52B72C888C1F00F8B8FC /* SynchronizedAttributes.swift */,
 				615D52BA2C88A83A00F8B8FC /* SynchronizedTags.swift */,
@@ -9261,6 +9264,7 @@
 				D207319529A522F600ECBF94 /* LogsFeature.swift in Sources */,
 				D242C29E2A14D6A6004B4980 /* RemoteLogger.swift in Sources */,
 				D20731B529A528DA00ECBF94 /* LogEventBuilder.swift in Sources */,
+				6D5D03DC31417A71C1B2E23E /* LogEventSensitiveDataMasking.swift in Sources */,
 				615D52BB2C88A83A00F8B8FC /* SynchronizedTags.swift in Sources */,
 				D243BBF529A620CC000B9CEC /* MessageReceivers.swift in Sources */,
 				615D52B82C888C1F00F8B8FC /* SynchronizedAttributes.swift in Sources */,
