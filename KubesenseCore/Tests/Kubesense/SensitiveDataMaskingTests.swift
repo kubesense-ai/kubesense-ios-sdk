@@ -88,6 +88,12 @@ class SensitiveDataMaskingTests: XCTestCase {
         XCTAssertEqual(patterns.first as? String, "acme corp")
         XCTAssertTrue(patterns.last as? NSRegularExpression === regex)
 
+        configuration.sensitiveDataMasking = objc_SensitiveDataMasking(detectors: ["all"], patterns: [])
+        XCTAssertEqual(configuration.sdkConfiguration.sensitiveDataMasking.detectors, SensitiveDataDetector.all)
+        configuration.sensitiveDataMasking = objc_SensitiveDataMasking(detectors: ["phone", "all"], patterns: [])
+        XCTAssertEqual(configuration.sdkConfiguration.sensitiveDataMasking.detectors, SensitiveDataDetector.all)
+        XCTAssertEqual(configuration.sensitiveDataMasking.detectors, SensitiveDataDetector.allCases.map(\.rawValue))
+
         configuration.sensitiveDataMasking = .disabled()
         XCTAssertEqual(configuration.sdkConfiguration.sensitiveDataMasking.detectors, [])
         configuration.sensitiveDataMasking = .defaultMasking()

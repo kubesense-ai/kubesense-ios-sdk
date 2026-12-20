@@ -328,15 +328,19 @@ public final class objc_SensitiveDataMasking: NSObject {
     ///
     /// - Parameters:
     ///   - detectors: The names of the built-in detectors to run (`email`, `credit-card`, `phone`, `us-ssn`, `iban`,
-    ///     `ip-address`, `in-aadhaar`, `in-pan`), or `nil` for `email` and `credit-card`. An empty array runs none.
-    ///     Unknown names are ignored with a console warning.
+    ///     `ip-address`, `in-aadhaar`, `in-pan`), or `nil` for `email` and `credit-card`. The name `all` runs every
+    ///     built-in detector, like `SensitiveDataDetector.all` in Swift. An empty array runs none. Unknown names are
+    ///     ignored with a console warning.
     ///   - patterns: Custom rules: an `NSRegularExpression` masks every match; an `NSString` masks every
     ///     case-insensitive occurrence of that exact text. Other values are ignored with a console warning.
     public init(detectors: [String]?, patterns: [Any]) {
-        let typedDetectors = detectors.map { names in
-            names.compactMap { name -> SensitiveDataDetector? in
+        let typedDetectors = detectors.map { names -> [SensitiveDataDetector] in
+            if names.contains(Self.allDetectorsName) {
+                return SensitiveDataDetector.all
+            }
+            return names.compactMap { name -> SensitiveDataDetector? in
                 guard let detector = SensitiveDataDetector(rawValue: name) else {
-                    let expected = SensitiveDataDetector.allCases.map(\.rawValue).joined(separator: ", ")
+                    let expected = (SensitiveDataDetector.allCases.map(\.rawValue) + [Self.allDetectorsName]).joined(separator: ", ")
                     KS.logger.warn("sensitiveDataMasking.detectors: unknown detector \"\(name)\", expected one of \(expected)")
                     return nil
                 }
@@ -356,6 +360,10 @@ public final class objc_SensitiveDataMasking: NSObject {
         }
         self.swiftType = SensitiveDataMasking(detectors: typedDetectors, patterns: typedPatterns)
     }
+
+    /// The detector name that stands for every built-in detector, as in the remote configuration and the other
+    /// Kubesense SDKs.
+    private static let allDetectorsName = "all"
 
     /// The default masking: the `email` and `credit-card` detectors.
     public static func defaultMasking() -> objc_SensitiveDataMasking {
