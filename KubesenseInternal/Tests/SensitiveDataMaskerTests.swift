@@ -66,7 +66,7 @@ struct SensitiveDataMaskerTests {
 
     @Test("The shared vectors load")
     func vectorsLoad() {
-        #expect(SensitiveDataMaskingVector.load().count == 34)
+        #expect(SensitiveDataMaskingVector.load().count == 36)
     }
 
     @Test("Redacts and censors like the browser SDK", arguments: SensitiveDataMaskingVector.load())

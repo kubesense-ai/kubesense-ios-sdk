@@ -221,8 +221,12 @@ public final class SensitiveDataMasker: @unchecked Sendable {
         case "email":
             // The browser's expression is case-insensitive; the letter ranges are spelled out instead, because
             // ICU folds non-ASCII letters (`ſ`, the Kelvin sign) onto `[a-z]` where JavaScript does not.
+            // The lookahead after `@` skips image density suffixes (`logo@2x.png`, `icon@1.5x.webp`), which
+            // otherwise read as an address whose domain is `2x` and whose top-level domain is the file extension.
             return rule(
-                "[A-Za-z0-9._%+-]{1,64}(?:@|%40)(?:[A-Za-z0-9-]{1,63}\\.){1,8}[A-Za-z]{2,24}(?![A-Za-z0-9-])",
+                "[A-Za-z0-9._%+-]{1,64}(?:@|%40)"
+                    + "(?![0-9]{1,3}(?:\\.[0-9]{1,3})?[xX]\\.[A-Za-z]{2,24}(?![A-Za-z0-9-]|\\.[A-Za-z0-9]))"
+                    + "(?:[A-Za-z0-9-]{1,63}\\.){1,8}[A-Za-z]{2,24}(?![A-Za-z0-9-])",
                 token: token,
                 requirement: .at
             )

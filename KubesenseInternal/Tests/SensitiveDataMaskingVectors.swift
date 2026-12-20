@@ -33,6 +33,20 @@ let sensitiveDataMaskingVectorsJSON = #"""
     "censored": "xxxxxxxxxxxxx"
   },
   {
+    "name": "email image density suffix",
+    "options": null,
+    "input": "/img/logo@2x.png 2x, bg@3X.webp, icon@1.5x.png, logo%402x.png?v=1",
+    "redacted": "/img/logo@2x.png 2x, bg@3X.webp, icon@1.5x.png, logo%402x.png?v=1",
+    "censored": "/img/logo@2x.png 2x, bg@3X.webp, icon@1.5x.png, logo%402x.png?v=1"
+  },
+  {
+    "name": "email domain starting with a density-like label",
+    "options": null,
+    "input": "mail jo@2x.acme.com or jo@2xample.com",
+    "redacted": "mail [REDACTED:email] or [REDACTED:email]",
+    "censored": "mail xxxxxxxxxxxxxx or xxxxxxxxxxxxxx"
+  },
+  {
     "name": "card plain",
     "options": null,
     "input": "card 4111111111111111 ok",
