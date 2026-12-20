@@ -10,39 +10,29 @@ import KubesenseInternal
 // MARK: - Event fields
 
 /// Redacts the RUM event fields that carry free text the application controls, like the browser SDK's
-/// `maskSensitiveEventFields`. Identifiers, timings and enumerations are left alone, and so are `usr` and
-/// `account`, which the application sets on purpose to identify who the event belongs to. A missing field
-/// stays missing.
+/// `maskSensitiveEventFields`. Every event type gets the common fields (`view.name`, `view.url`, `view.referrer`
+/// and `context`); views, errors, resources and actions also get their own. Identifiers, timings and
+/// enumerations are left alone, and so are `usr` and `account`, which the application sets on purpose to
+/// identify who the event belongs to. A missing field stays missing.
 extension SensitiveDataMasker {
     func redact(_ event: RUMViewEvent) -> RUMViewEvent {
-        var event = event
-        event.view.name = event.view.name.map { redact($0) }
-        event.view.url = redact(event.view.url)
-        event.view.referrer = event.view.referrer.map { redact($0) }
+        var event = redactCommonFields(of: event)
         if let resourceUrl = event.view.performance?.lcp?.resourceUrl {
             event.view.performance?.lcp?.resourceUrl = redact(resourceUrl)
         }
-        event.context = redact(event.context)
         return event
     }
 
     func redact(_ event: RUMViewUpdateEvent) -> RUMViewUpdateEvent {
-        var event = event
-        event.view.name = event.view.name.map { redact($0) }
-        event.view.url = redact(event.view.url)
-        event.view.referrer = event.view.referrer.map { redact($0) }
+        var event = redactCommonFields(of: event)
         if let resourceUrl = event.view.performance?.lcp?.resourceUrl {
             event.view.performance?.lcp?.resourceUrl = redact(resourceUrl)
         }
-        event.context = redact(event.context)
         return event
     }
 
     func redact(_ event: RUMErrorEvent) -> RUMErrorEvent {
-        var event = event
-        event.view.name = event.view.name.map { redact($0) }
-        event.view.url = redact(event.view.url)
-        event.view.referrer = event.view.referrer.map { redact($0) }
+        var event = redactCommonFields(of: event)
         event.error.message = redact(event.error.message)
         event.error.stack = event.error.stack.map { redact($0) }
         event.error.handlingStack = event.error.handlingStack.map { redact($0) }
@@ -58,15 +48,11 @@ extension SensitiveDataMasker {
         // `error.threads[].stack` is left alone. Unlike Android, where a crashed thread's stack starts with the
         // exception message, every thread stack here is a native backtrace (crashes, App Hangs): frame index,
         // binary name and addresses, with no application text.
-        event.context = redact(event.context)
         return event
     }
 
     func redact(_ event: RUMResourceEvent) -> RUMResourceEvent {
-        var event = event
-        event.view.name = event.view.name.map { redact($0) }
-        event.view.url = redact(event.view.url)
-        event.view.referrer = event.view.referrer.map { redact($0) }
+        var event = redactCommonFields(of: event)
         event.resource.url = redact(event.resource.url)
         if let variables = event.resource.graphql?.variables {
             event.resource.graphql?.variables = redact(variables)
@@ -77,41 +63,31 @@ extension SensitiveDataMasker {
         if let headers = event.resource.response?.headers?.headersInfo {
             event.resource.response?.headers?.headersInfo = headers.mapValues { redact($0) }
         }
-        event.context = redact(event.context)
         return event
     }
 
     func redact(_ event: RUMActionEvent) -> RUMActionEvent {
-        var event = event
-        event.view.name = event.view.name.map { redact($0) }
-        event.view.url = redact(event.view.url)
-        event.view.referrer = event.view.referrer.map { redact($0) }
+        var event = redactCommonFields(of: event)
         if let name = event.action.target?.name {
             event.action.target?.name = redact(name)
         }
-        event.context = redact(event.context)
         return event
     }
 
-    func redact(_ event: RUMLongTaskEvent) -> RUMLongTaskEvent {
+    /// Redacts the fields every RUM event type has: `view.name`, `view.url`, `view.referrer` and `context`.
+    /// This is all there is to mask in long tasks, vitals and time series.
+    func redactCommonFields<Event: SensitiveDataMaskableEvent>(of event: Event) -> Event {
         var event = event
-        event.view.name = event.view.name.map { redact($0) }
-        event.view.url = redact(event.view.url)
-        event.view.referrer = event.view.referrer.map { redact($0) }
-        event.context = redact(event.context)
+        event.view.redactFreeText(with: self)
+        if var context = event.context, !context.contextInfo.isEmpty {
+            context.contextInfo = redact(attributes: context.contextInfo)
+            event.context = context
+        }
         return event
     }
 
-    private func redact(_ context: RUMEventAttributes?) -> RUMEventAttributes? {
-        guard var context, !context.contextInfo.isEmpty else {
-            return context
-        }
-        context.contextInfo = redact(attributes: context.contextInfo)
-        return context
-    }
-
-    /// Redacts the event if it is one of the RUM event types with free-text fields; any other value (telemetry,
-    /// Web View events, which the browser SDK already masked, ...) is returned as it is.
+    /// Redacts the event if it is one of the RUM event types; any other value (telemetry, Web View events,
+    /// which the browser SDK already masked, ...) is returned as it is.
     func redactRUMEvent<T>(_ value: T) -> T {
         let redacted: Any
         switch value {
@@ -120,12 +96,69 @@ extension SensitiveDataMasker {
         case let event as RUMErrorEvent: redacted = redact(event)
         case let event as RUMResourceEvent: redacted = redact(event)
         case let event as RUMActionEvent: redacted = redact(event)
-        case let event as RUMLongTaskEvent: redacted = redact(event)
+        // Long tasks, vitals and time series: see the conformances below.
+        case let event as any SensitiveDataMaskableEvent: redacted = redactCommonFields(of: event)
         default: return value
         }
         return (redacted as? T) ?? value
     }
 }
+
+/// A RUM event type, seen through the fields every type has in common.
+internal protocol SensitiveDataMaskableEvent {
+    associatedtype ViewField: SensitiveDataMaskableViewField
+    var view: ViewField { get set }
+    var context: RUMEventAttributes? { get set }
+}
+
+/// The `view` field of a RUM event: a view, or an optional view for the event types that can have none.
+internal protocol SensitiveDataMaskableViewField {
+    mutating func redactFreeText(with masker: SensitiveDataMasker)
+}
+
+/// The `view` object of a RUM event. Each generated event type has its own `View` struct, all with these fields.
+internal protocol SensitiveDataMaskableView: SensitiveDataMaskableViewField {
+    var name: String? { get set }
+    var url: String { get set }
+    var referrer: String? { get set }
+}
+
+extension SensitiveDataMaskableView {
+    mutating func redactFreeText(with masker: SensitiveDataMasker) {
+        name = name.map { masker.redact($0) }
+        url = masker.redact(url)
+        referrer = referrer.map { masker.redact($0) }
+    }
+}
+
+extension Optional: SensitiveDataMaskableViewField where Wrapped: SensitiveDataMaskableViewField {
+    mutating func redactFreeText(with masker: SensitiveDataMasker) {
+        self?.redactFreeText(with: masker)
+    }
+}
+
+extension RUMViewEvent: SensitiveDataMaskableEvent {}
+extension RUMViewEvent.View: SensitiveDataMaskableView {}
+extension RUMViewUpdateEvent: SensitiveDataMaskableEvent {}
+extension RUMViewUpdateEvent.View: SensitiveDataMaskableView {}
+extension RUMErrorEvent: SensitiveDataMaskableEvent {}
+extension RUMErrorEvent.View: SensitiveDataMaskableView {}
+extension RUMResourceEvent: SensitiveDataMaskableEvent {}
+extension RUMResourceEvent.View: SensitiveDataMaskableView {}
+extension RUMActionEvent: SensitiveDataMaskableEvent {}
+extension RUMActionEvent.View: SensitiveDataMaskableView {}
+extension RUMLongTaskEvent: SensitiveDataMaskableEvent {}
+extension RUMLongTaskEvent.View: SensitiveDataMaskableView {}
+extension RUMVitalAppLaunchEvent: SensitiveDataMaskableEvent {}
+extension RUMVitalAppLaunchEvent.View: SensitiveDataMaskableView {}
+extension RUMVitalDurationEvent: SensitiveDataMaskableEvent {}
+extension RUMVitalDurationEvent.View: SensitiveDataMaskableView {}
+extension RUMVitalOperationStepEvent: SensitiveDataMaskableEvent {}
+extension RUMVitalOperationStepEvent.View: SensitiveDataMaskableView {}
+extension RUMTimeseriesCpuEvent: SensitiveDataMaskableEvent {}
+extension RUMTimeseriesCpuEvent.View: SensitiveDataMaskableView {}
+extension RUMTimeseriesMemoryEvent: SensitiveDataMaskableEvent {}
+extension RUMTimeseriesMemoryEvent.View: SensitiveDataMaskableView {}
 
 // MARK: - Write path
 

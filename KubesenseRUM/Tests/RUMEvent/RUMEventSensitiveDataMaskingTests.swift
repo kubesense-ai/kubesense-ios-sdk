@@ -164,11 +164,110 @@ class RUMEventSensitiveDataMaskingTests: XCTestCase {
         event.view.name = email
         event.context = context()
 
-        let redacted = masker.redact(event)
+        let redacted = masker.redactRUMEvent(event)
 
         XCTAssertEqual(redacted.view.name, redactedEmail)
         try assertContextRedacted(redacted.context)
         XCTAssertEqual(redacted.longTask.duration, event.longTask.duration)
+    }
+
+    func testItRedactsOperationStepVitalCommonFields() throws {
+        var event: RUMVitalOperationStepEvent = .mockRandom()
+        event.view.name = "Checkout \(email)"
+        event.view.url = "app://checkout?email=\(email)"
+        event.view.referrer = "app://cart/\(email)"
+        event.context = context()
+        event.usr = RUMUser(email: email, id: "user", name: email, usrInfo: [:])
+
+        let redacted = masker.redactRUMEvent(event)
+
+        XCTAssertEqual(redacted.view.name, "Checkout \(redactedEmail)")
+        XCTAssertEqual(redacted.view.url, "app://checkout?email=\(redactedEmail)")
+        XCTAssertEqual(redacted.view.referrer, "app://cart/\(redactedEmail)")
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.usr?.email, email, "`usr` is never masked")
+        XCTAssertEqual(redacted.view.id, event.view.id)
+        XCTAssertEqual(redacted.vital, event.vital)
+    }
+
+    func testItRedactsAppLaunchVitalCommonFields() throws {
+        var event: RUMVitalAppLaunchEvent = .mockRandom()
+        event.view.url = "app://launch/\(email)"
+        event.context = context()
+
+        let redacted = masker.redactRUMEvent(event)
+
+        XCTAssertEqual(redacted.view.url, "app://launch/\(redactedEmail)")
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.vital, event.vital)
+    }
+
+    func testItRedactsDurationVitalCommonFields() throws {
+        var event: RUMVitalDurationEvent = .mockRandom()
+        event.view.name = email
+        event.context = context()
+
+        let redacted = masker.redactRUMEvent(event)
+
+        XCTAssertEqual(redacted.view.name, redactedEmail)
+        try assertContextRedacted(redacted.context)
+        XCTAssertEqual(redacted.vital, event.vital)
+    }
+
+    func testItRedactsTimeseriesEventCommonFields() throws {
+        let view = RUMTimeseriesCpuEvent.View(id: "view-id", name: email, referrer: email, url: "app://\(email)")
+        let cpu = RUMTimeseriesCpuEvent(
+            kubesense: .init(),
+            application: .init(id: "app"),
+            context: context(),
+            date: 1,
+            session: .init(id: "session", type: .user),
+            timeseries: .init(data: .init(timestamps: [1], values: .init(cpuUsage: [0.5])), end: 2, id: "ts", start: 1),
+            view: view
+        )
+        let memory = RUMTimeseriesMemoryEvent(
+            kubesense: .init(),
+            application: .init(id: "app"),
+            context: context(),
+            date: 1,
+            session: .init(id: "session", type: .user),
+            timeseries: .init(
+                data: .init(timestamps: [1], values: .init(memoryFootprint: [1], memoryPercent: [0.1])),
+                end: 2,
+                id: "ts",
+                start: 1
+            ),
+            view: .init(id: "view-id", name: email, referrer: email, url: "app://\(email)")
+        )
+
+        let redactedCPU = masker.redactRUMEvent(cpu)
+        let redactedMemory = masker.redactRUMEvent(memory)
+
+        XCTAssertEqual(redactedCPU.view?.name, redactedEmail)
+        XCTAssertEqual(redactedCPU.view?.referrer, redactedEmail)
+        XCTAssertEqual(redactedCPU.view?.url, "app://\(redactedEmail)")
+        try assertContextRedacted(redactedCPU.context)
+        XCTAssertEqual(redactedCPU.timeseries, cpu.timeseries)
+        XCTAssertEqual(redactedMemory.view?.name, redactedEmail)
+        XCTAssertEqual(redactedMemory.view?.url, "app://\(redactedEmail)")
+        try assertContextRedacted(redactedMemory.context)
+        XCTAssertEqual(redactedMemory.timeseries, memory.timeseries)
+    }
+
+    func testItRedactsTheContextOfEventsWithoutView() throws {
+        let event = RUMTimeseriesCpuEvent(
+            kubesense: .init(),
+            application: .init(id: "app"),
+            context: context(),
+            date: 1,
+            session: .init(id: "session", type: .user),
+            timeseries: .init(data: .init(timestamps: [1], values: .init(cpuUsage: [0.5])), end: 2, id: "ts", start: 1)
+        )
+
+        let redacted = masker.redactRUMEvent(event)
+
+        XCTAssertNil(redacted.view)
+        try assertContextRedacted(redacted.context)
     }
 
     func testItLeavesOtherValuesUntouched() {
