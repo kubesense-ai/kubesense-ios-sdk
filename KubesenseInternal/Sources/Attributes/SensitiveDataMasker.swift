@@ -94,9 +94,31 @@ public final class SensitiveDataMasker: @unchecked Sendable {
 
     /// Replaces every non-whitespace character of each sensitive value with `x`, keeping whitespace so the
     /// replayed screen keeps its layout. Used for Session Replay text.
+    ///
+    /// Counts like the browser SDK (`text.replace(/\S/g, 'x')`): one `x` per UTF-16 code unit, so a character
+    /// outside the Basic Multilingual Plane (most emoji) becomes `xx`, and only JavaScript's `\s` characters
+    /// count as whitespace.
     public func censor(_ text: String) -> String {
         apply(to: text) { match, _ in
-            String(match.map { $0.isWhitespace ? $0 : "x" })
+            var censored = String.UnicodeScalarView()
+            for unit in match.utf16 {
+                if Self.isJavaScriptWhitespace(unit), let scalar = Unicode.Scalar(unit) {
+                    censored.append(scalar)
+                } else {
+                    censored.append("x")
+                }
+            }
+            return String(censored)
+        }
+    }
+
+    /// The characters JavaScript's `\s` matches: ECMAScript's WhiteSpace and LineTerminator code points.
+    private static func isJavaScriptWhitespace(_ unit: UTF16.CodeUnit) -> Bool {
+        switch unit {
+        case 0x0009...0x000D, 0x0020, 0x00A0, 0x1680, 0x2000...0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF:
+            return true
+        default:
+            return false
         }
     }
 

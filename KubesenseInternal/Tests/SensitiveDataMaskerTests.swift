@@ -129,10 +129,19 @@ struct SensitiveDataMaskerTests {
         #expect(masker.redact("ſ@ſ.ſſ") == "ſ@ſ.ſſ")
     }
 
-    @Test("Censoring keeps whitespace and counts characters, not UTF-16 units")
+    @Test("Censoring keeps whitespace and counts UTF-16 units, as JavaScript does")
     func censorKeepsLayout() throws {
         let masker = try masker(.named([]), [.text("a 😀 b")])
-        #expect(masker.censor("[a 😀 b]") == "[x x x]")
+        #expect(masker.censor("[a 😀 b]") == "[x xx x]")
+    }
+
+    @Test("Censoring keeps exactly JavaScript's whitespace characters")
+    func censorUsesJavaScriptWhitespace() throws {
+        // No-break space, ideographic space, tab and line feed are `\s` in JavaScript; the next line character
+        // (U+0085) and the Mongolian vowel separator (U+180E) are not, although Swift treats U+0085 as whitespace.
+        let text = "a\u{00A0}b\u{3000}c\td\ne\u{0085}f\u{180E}g"
+        let masker = try masker(.named([]), [.text(text)])
+        #expect(masker.censor(text) == "x\u{00A0}x\u{3000}x\tx\nxxxxx")
     }
 
     @Test("Text without sensitive data is returned unchanged")
