@@ -1,7 +1,7 @@
 ---
-last_updated: 2026-09-30
+last_updated: 2026-12-20
 sdk_version: 1.0.0
-verified_against_commit: c7d0eba6b
+verified_against_commit: 30d2277
 tracked_files:
   - KubesenseRUM/Sources/RUM.swift
   - KubesenseRUM/Sources/RUMConfiguration.swift
@@ -284,13 +284,13 @@ Event mappers allow modifying or dropping events before upload:
 
 ### Sensitive Data Masking
 `Kubesense.Configuration.sensitiveDataMasking` (SDK-wide, on by default with the `email` and `credit-card` detectors) redacts matches as `[REDACTED:<detector>]` (`[REDACTED]` for custom patterns) in every RUM event, **after** the event mappers, as the event is written (`SensitiveDataMaskingFeatureScope` in `KubesenseRUM/Sources/RUMEvent/RUMEventSensitiveDataMasking.swift`, so crash reports, app hangs and watchdog terminations are covered too):
-- all events: `view.name`, `view.url`, `view.referrer`, `context` (deeply)
+- all events (views, actions, resources, errors, long tasks, vitals such as app launch and feature operations, CPU and memory time series): `view.name`, `view.url`, `view.referrer`, `context` (deeply), wherever the event has them
 - views: `view.performance.lcp.resource_url`
 - errors: `error.message`, `error.stack`, `error.handling_stack`, `error.resource.url`, `error.causes[].message` / `.stack` (`error.threads[].stack` is a native backtrace with no application text, so it is left as is: Android masks it because a JVM crash's thread stack starts with the exception message)
 - resources: `resource.url`, `resource.graphql.variables`, request and response headers
 - actions: `action.target.name`
 
-`usr`, `account`, ids, timings and enums are never touched. Detectors: `email`, `credit-card` (Luhn-checked), `phone`, `us-ssn`, `iban` (mod-97), `ip-address`, `in-aadhaar` (Verhoeff), `in-pan`, or `.all`; custom `patterns` take an `NSRegularExpression` or a literal string. `.disabled` turns masking off. `rum.sensitiveDataMasking.detectors` in the remote configuration can add detectors, never remove one; patterns never come from remote.
+`usr`, `account`, ids, timings and enums are never touched. Detectors: `email`, `credit-card` (Luhn-checked), `phone`, `us-ssn`, `iban` (mod-97), `ip-address`, `in-aadhaar` (Verhoeff), `in-pan`; pass `SensitiveDataDetector.all` to run every detector (Objective-C: the name `"all"`); custom `patterns` take an `NSRegularExpression` or a literal string. `.disabled` turns masking off. `rum.sensitiveDataMasking.detectors` in the remote configuration can add detectors, never remove one; patterns never come from remote.
 
 ### Feature Flags
 - `featureFlags` defaults to `.defaults`, currently `[.trackScrollAndSwipeActions: true, .viewUpdates: true]`.

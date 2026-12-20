@@ -1,7 +1,7 @@
 ---
-last_updated: 2026-12-15
+last_updated: 2026-12-20
 sdk_version: 1.0.0
-verified_against_commit: 37b39f0
+verified_against_commit: 30d2277
 tracked_files:
   - KubesenseSessionReplay/Sources/SessionReplay.swift
   - KubesenseSessionReplay/Sources/SessionReplayConfiguration.swift
@@ -99,7 +99,21 @@ SessionReplay.enable(
         featureFlags: [
             .swiftui: true,   // Enable SwiftUI recording (experimental)
             .heatmaps: false  // Enable heatmap identifier computation (experimental)
-        ]
+        ],
+
+        // Privacy levels assigned to views by their accessibility identifier
+        // Default: .none (no selectors)
+        // Matching is exact and case-sensitive; a trailing `*` matches by prefix.
+        //   hidden - Replace the view (and its subtree) with a placeholder
+        //   mask   - Mask the view's text, inputs and images
+        //   allow  - Record text and images, except sensitive inputs
+        // The more restrictive of a selector and a code-level override wins.
+        // Remote `rum.privacySelectors` can only extend each list.
+        privacySelectors: SessionReplay.PrivacySelectors(
+            hidden: ["payment_card_*"],
+            mask: ["profile_email"],
+            allow: ["product_title"]
+        )
     )
 )
 
@@ -231,10 +245,10 @@ SessionReplay.Configuration(
 - `hidden` acts like `hide = true`; `mask` like `.maskAll` text and image privacy; `allow` like `.maskSensitiveInputs` text and `.maskNone` image privacy (passwords stay masked).
 - On one view, `hidden` > `mask` > `allow`. A view with both a code override and a match gets the more restrictive of the two, field by field. Down the tree, the nearest level wins and `hidden` cannot be undone.
 - Only identifiers the recorder can see match: UIKit views, and SwiftUI views backed by a UIKit view carrying the identifier. `.accessibilityIdentifier(_:)` on views SwiftUI draws itself is not visible to either pipeline.
-- Objective-C: `KubesenseSessionReplayConfiguration.privacySelectors` (`KubesenseSessionReplayPrivacySelectors`).
+- Objective-C: `KubesenseSessionReplayConfiguration.privacySelectors` (`KubesenseSessionReplayPrivacySelectors`). The selectors object is immutable, like the other configuration values: create a new one and assign it (`config.privacySelectors = [[KubesenseSessionReplayPrivacySelectors alloc] initWithHidden:@[] mask:@[@"profile_email"] allow:@[]]`).
 
 ### Sensitive Data Censoring
-`Kubesense.Configuration.sensitiveDataMasking` (SDK-wide, on by default with the `email` and `credit-card` detectors) also applies to Session Replay: matches in recorded text (labels, buttons, text fields and text views recorded unmasked, placeholders) are replaced by `x`, one per character, whitespace kept. Text a privacy level already masks is left as it is.
+`Kubesense.Configuration.sensitiveDataMasking` (SDK-wide, on by default with the `email` and `credit-card` detectors) also applies to Session Replay: matches in recorded text (labels, buttons, text fields and text views recorded unmasked, placeholders) are replaced by `x`, one per UTF-16 code unit as in the browser SDK (an emoji usually becomes `xx`), whitespace kept. Text a privacy level already masks is left as it is.
 
 Limitation: in the Core Animation pipeline (`.compositionTreeRecording`), text fields and SwiftUI text are captured as images, so only text recorded as text wireframes (`UILabel`) can be censored.
 
