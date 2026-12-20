@@ -452,6 +452,10 @@ extension KubesenseCore {
             "RARE": .rare,
         ]) ?? configuration.uploadFrequency
 
+        // Built once, from the code option and the cached document's detectors; shared by RUM, Logs and
+        // Session Replay. Like every remote value, detectors fetched later apply at the next launch.
+        let sensitiveDataMasker = configuration.sensitiveDataMasking.makeMasker(remoteConfigDocument: remoteConfigDocument)
+
         let performance = PerformancePreset(
             batchSize: debug ? .small : batchSize,
             uploadFrequency: debug ? .frequent : uploadFrequency,
@@ -508,7 +512,8 @@ extension KubesenseCore {
             backgroundTasksEnabled: configuration.backgroundTasksEnabled,
             isRunFromExtension: isRunFromExtension,
             remoteConfigurationProvider: remoteConfigurationProvider,
-            remoteConfigDocument: remoteConfigDocument
+            remoteConfigDocument: remoteConfigDocument,
+            sensitiveDataMasker: sensitiveDataMasker
         )
 
         telemetry.configuration(

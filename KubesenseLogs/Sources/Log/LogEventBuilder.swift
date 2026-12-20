@@ -18,6 +18,8 @@ internal struct LogEventBuilder {
     let networkInfoEnabled: Bool
     /// Allows for modifying (or dropping) logs before they get sent.
     let eventMapper: LogEventMapper?
+    /// Masks sensitive values in the log, after `eventMapper`. `nil` when masking is off.
+    var sensitiveDataMasker: SensitiveDataMasker? = nil
 
     /// Creates `LogEvent`.
     ///
@@ -92,7 +94,8 @@ internal struct LogEventBuilder {
             tags: !tags.isEmpty ? Array(tags) : nil
         )
 
-        eventMapper?.map(event: log, callback: callback) ?? callback(log)
+        // Kubesense: sensitive data is masked after the mapper, see `LogEventSensitiveDataMasking.swift`.
+        mapAndMask(log, callback: callback)
     }
 }
 

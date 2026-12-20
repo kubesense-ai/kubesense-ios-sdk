@@ -290,6 +290,16 @@ public final class objc_Configuration: NSObject {
         set { sdkConfiguration.remoteConfigurationRefreshPeriod = newValue }
     }
 
+    /// Masks sensitive values (email addresses, card numbers, ...) in RUM events, logs and Session Replay text.
+    ///
+    /// The returned object is a copy: assign a new one to change the setting.
+    ///
+    /// The `email` and `credit-card` detectors by default.
+    public var sensitiveDataMasking: objc_SensitiveDataMasking {
+        get { objc_SensitiveDataMasking(swiftType: sdkConfiguration.sensitiveDataMasking) }
+        set { sdkConfiguration.sensitiveDataMasking = newValue.swiftType }
+    }
+
     /// Creates a Kubesense SDK Configuration object.
     ///
     /// - Parameters:
@@ -300,5 +310,83 @@ public final class objc_Configuration: NSObject {
     ///             To filter events on different environments (e.g. "staging" or "production").
     public init(clientToken: String, env: String) {
         sdkConfiguration = .init(clientToken: clientToken, env: env)
+    }
+}
+
+/// Masks sensitive values found in free text, across RUM, Logs and Session Replay.
+@objc(KubesenseSensitiveDataMasking)
+@objcMembers
+@_spi(objc)
+public final class objc_SensitiveDataMasking: NSObject {
+    internal let swiftType: SensitiveDataMasking
+
+    internal init(swiftType: SensitiveDataMasking) {
+        self.swiftType = swiftType
+    }
+
+    /// Creates the masking option.
+    ///
+    /// - Parameters:
+    ///   - detectors: The names of the built-in detectors to run (`email`, `credit-card`, `phone`, `us-ssn`, `iban`,
+    ///     `ip-address`, `in-aadhaar`, `in-pan`), or `nil` for `email` and `credit-card`. The name `all` runs every
+    ///     built-in detector, like `SensitiveDataDetector.all` in Swift. An empty array runs none. Unknown names are
+    ///     ignored with a console warning.
+    ///   - patterns: Custom rules: an `NSRegularExpression` masks every match; an `NSString` masks every
+    ///     case-insensitive occurrence of that exact text. Other values are ignored with a console warning.
+    public init(detectors: [String]?, patterns: [Any]) {
+        let typedDetectors = detectors.map { names -> [SensitiveDataDetector] in
+            if names.contains(Self.allDetectorsName) {
+                return SensitiveDataDetector.all
+            }
+            return names.compactMap { name -> SensitiveDataDetector? in
+                guard let detector = SensitiveDataDetector(rawValue: name) else {
+                    let expected = (SensitiveDataDetector.allCases.map(\.rawValue) + [Self.allDetectorsName]).joined(separator: ", ")
+                    KS.logger.warn("sensitiveDataMasking.detectors: unknown detector \"\(name)\", expected one of \(expected)")
+                    return nil
+                }
+                return detector
+            }
+        }
+        let typedPatterns = patterns.enumerated().compactMap { index, pattern -> SensitiveDataMasking.Pattern? in
+            switch pattern {
+            case let regex as NSRegularExpression:
+                return .regex(regex)
+            case let text as String:
+                return .text(text)
+            default:
+                KS.logger.warn("sensitiveDataMasking.patterns[\(index)] should be an NSRegularExpression or an NSString")
+                return nil
+            }
+        }
+        self.swiftType = SensitiveDataMasking(detectors: typedDetectors, patterns: typedPatterns)
+    }
+
+    /// The detector name that stands for every built-in detector, as in the remote configuration and the other
+    /// Kubesense SDKs.
+    private static let allDetectorsName = "all"
+
+    /// The default masking: the `email` and `credit-card` detectors.
+    public static func defaultMasking() -> objc_SensitiveDataMasking {
+        objc_SensitiveDataMasking(swiftType: .default)
+    }
+
+    /// No masking at all.
+    public static func disabled() -> objc_SensitiveDataMasking {
+        objc_SensitiveDataMasking(swiftType: .disabled)
+    }
+
+    /// The names of the built-in detectors that run, or `nil` for the defaults (`email` and `credit-card`).
+    public var detectors: [String]? {
+        swiftType.detectors?.map(\.rawValue)
+    }
+
+    /// The custom rules: `NSRegularExpression` and `NSString` values.
+    public var patterns: [Any] {
+        swiftType.patterns.map { pattern -> Any in
+            switch pattern {
+            case .regex(let regex): return regex
+            case .text(let text): return text
+            }
+        }
     }
 }

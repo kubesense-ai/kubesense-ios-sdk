@@ -130,13 +130,14 @@ extension CALayerSnapshot {
         }
 
         var privacy = privacy
-        privacy.apply(layer.privacyOverrides)
+        let privacyOverrides = layer.privacyOverrides(matching: context.privacySelectors)
+        privacy.apply(privacyOverrides)
 
         let observation = privacy.isPrivate
             ? SemanticObservation(semantics: .layer, ignoresSublayers: true)
             : SemanticObservation(layer: layer, absoluteFrame: absoluteFrame, context: context)
 
-        if observation.ignoresImagePrivacy, layer.privacyOverrides?.imagePrivacy == nil {
+        if observation.ignoresImagePrivacy, privacyOverrides?.imagePrivacy == nil {
             privacy.imagePrivacyLevel = .maskNone
         }
 
@@ -295,8 +296,17 @@ extension CALayer {
         return ObjectIdentifier(type(of: self))
     }
 
-    @MainActor fileprivate var privacyOverrides: SessionReplayPrivacyOverrides? {
-        (delegate as? UIView)?.kubesense._privacyOverrides
+    /// The privacy overrides of the layer's view: its code overrides, combined with the privacy selector
+    /// its accessibility identifier matches, if any.
+    @MainActor fileprivate func privacyOverrides(matching privacySelectors: PrivacySelectorMatcher?) -> SessionReplayPrivacyOverrides? {
+        guard let view = delegate as? UIView else {
+            return nil
+        }
+        let own = view.kubesense._privacyOverrides
+        guard let privacySelectors else {
+            return own
+        }
+        return privacySelectors.overrides(for: view, own: own)
     }
 
     @MainActor

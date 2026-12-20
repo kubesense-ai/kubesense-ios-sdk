@@ -1,5 +1,13 @@
 # Unreleased
 
+- [FEATURE] Sensitive data masking, on by default: `Kubesense.Configuration.sensitiveDataMasking` redacts
+  emails and card numbers (and optionally phone numbers, US SSNs, IBANs, IP addresses, Aadhaar and PAN
+  numbers, or custom patterns) in RUM events and logs as `[REDACTED:<detector>]`, after the event mappers,
+  and censors them with `x` in Session Replay text. Use `.disabled` to turn it off. The remote
+  configuration can add detectors (`rum.sensitiveDataMasking.detectors`).
+- [FEATURE] Session Replay privacy selectors: `SessionReplay.Configuration.privacySelectors` hides, masks
+  or allows views by `accessibilityIdentifier` (exact, or prefix with a trailing `*`). The remote
+  configuration can add identifiers (`rum.privacySelectors`).
 - [BREAKING] Flags and the client-token header use Kubesense wire names: the assignments request sends
   `kubesense-client-token` and `kubesense-application-id` instead of `dd-client-token` and
   `dd-application-id`, and `env.kubesense_env` instead of `env.dd_env`. The shared client-token header

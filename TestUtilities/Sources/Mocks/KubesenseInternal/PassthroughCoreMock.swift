@@ -74,6 +74,7 @@ open class PassthroughCoreMock: KubesenseCoreProtocol, FeatureScope, @unchecked 
     /// no-op
     public var remoteConfiguration: RemoteConfiguration? = nil
     public var remoteConfigDocument: RemoteConfigDocument = .empty
+    public var sensitiveDataMasker: SensitiveDataMasker? = nil
     /// no-op
     public func register<T>(feature: T) throws where T: KubesenseFeature { }
     /// no-op

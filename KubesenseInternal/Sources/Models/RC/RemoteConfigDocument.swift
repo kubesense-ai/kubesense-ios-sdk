@@ -10,7 +10,9 @@ import Foundation
 /// `GET /rum/api/v1/sdk-config`.
 ///
 /// The document is a two-level JSON object: named sections (`"rum"`, `"sessionReplay"`, `"logs"`,
-/// `"trace"`, `"flags"`, `"profiling"`, `"core"`, `"features"`) holding scalar values:
+/// `"trace"`, `"flags"`, `"profiling"`, `"core"`, `"features"`) holding scalar values. Two settings are
+/// objects of string lists instead (`rum.privacySelectors` and `rum.sensitiveDataMasking`, see
+/// `stringListFields`); they are read with `stringList(_:_:_:)`. Any other array or object is ignored:
 ///
 /// ```json
 /// {
@@ -27,14 +29,28 @@ import Foundation
 ///
 /// This is the same document, with the same keys, as the Kubesense Android SDK's `RemoteConfigDocument`.
 public struct RemoteConfigDocument: Equatable, Sendable {
-    /// A scalar value of the document.
+    /// A value of the document.
     public enum Value: Equatable, Sendable {
         case bool(Bool)
         case number(Double)
         case string(String)
+        /// A JSON array, reduced to its string entries (other entries are dropped). Only found inside `object`.
+        case strings([String])
+        /// One of the `stringListFields` settings: its string lists, by field.
+        case object([String: Value])
     }
 
-    /// The sections of the document, each holding its scalar values by key.
+    /// The only settings that are not scalars, by section and key: each is an object whose listed fields are
+    /// arrays of strings. Other fields of these objects are dropped, and an array or object found anywhere
+    /// else is ignored, so the parser stays as strict as the settings need.
+    public static let stringListFields: [String: [String: Set<String>]] = [
+        RemoteConfigSection.rum: [
+            "privacySelectors": ["hidden", "mask", "allow"],
+            "sensitiveDataMasking": ["detectors"],
+        ],
+    ]
+
+    /// The sections of the document, each holding its values by key.
     public let sections: [String: [String: Value]]
 
     /// Whether this document carries no remote values at all (missing or unusable cache).
@@ -61,7 +77,13 @@ public struct RemoteConfigDocument: Equatable, Sendable {
             }
             var values: [String: Value] = [:]
             for (key, raw) in object {
-                if let value = Value(json: raw) {
+                let value: Value?
+                if let fields = stringListFields[name]?[key] {
+                    value = Value(stringListsJSON: raw, fields: fields)
+                } else {
+                    value = Value(json: raw)
+                }
+                if let value {
                     values[key] = value
                 }
             }
@@ -119,6 +141,18 @@ public struct RemoteConfigDocument: Equatable, Sendable {
         return value
     }
 
+    /// Reads a list of strings one level below a section, such as `rum.privacySelectors.mask`, or `nil` when
+    /// absent, not one of the `stringListFields`, not an object holding an array, or holding no non-empty
+    /// string. Entries that are not strings, and empty strings, are dropped.
+    public func stringList(_ section: String, _ key: String, _ field: String) -> [String]? {
+        guard case let .object(object)? = sections[section]?[key],
+              case let .strings(strings)? = object[field] else {
+            return nil
+        }
+        let nonEmpty = strings.filter { !$0.isEmpty }
+        return nonEmpty.isEmpty ? nil : nonEmpty
+    }
+
     /// Reads a string and maps it through `values`, comparing names case-insensitively. An unknown
     /// name answers `nil`, so that it falls back to the SDK default rather than failing.
     ///
@@ -151,6 +185,21 @@ extension RemoteConfigDocument.Value {
         default:
             return nil
         }
+    }
+
+    /// Reads one of the `stringListFields` settings: an object whose `fields` are arrays of strings. Fields
+    /// that are not arrays, and fields not listed, are dropped; anything but an object answers `nil`.
+    init?(stringListsJSON json: Any, fields: Set<String>) {
+        guard let object = json as? [String: Any] else {
+            return nil
+        }
+        var lists: [String: RemoteConfigDocument.Value] = [:]
+        for field in fields {
+            if let array = object[field] as? [Any] {
+                lists[field] = .strings(array.compactMap { $0 as? String })
+            }
+        }
+        self = .object(lists)
     }
 }
 

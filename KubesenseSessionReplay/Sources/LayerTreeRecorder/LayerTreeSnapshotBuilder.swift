@@ -33,15 +33,18 @@ internal protocol LayerTreeSnapshotBuilding: AnyObject {
 internal final class LayerTreeSnapshotBuilder: LayerTreeSnapshotBuilding {
     private let layerProvider: any LayerProvider
     private let heatmapsEnabled: Bool
+    private let privacySelectors: PrivacySelectorMatcher?
     private let webViewCache: NSHashTable<WKWebView> = .weakObjects()
     private let embeddedContentViewCache: NSHashTable<UIView> = .weakObjects()
 
     init(
         layerProvider: any LayerProvider,
-        heatmapsEnabled: Bool = false
+        heatmapsEnabled: Bool = false,
+        privacySelectors: PrivacySelectorMatcher? = nil
     ) {
         self.layerProvider = layerProvider
         self.heatmapsEnabled = heatmapsEnabled
+        self.privacySelectors = privacySelectors
     }
 
     func takeSnapshot(context: LayerRecordingContext) -> LayerTreeSnapshot? {
@@ -54,7 +57,8 @@ internal final class LayerTreeSnapshotBuilder: LayerTreeSnapshotBuilding {
             imagePrivacyLevel: context.imagePrivacy,
             heatmapsEnabled: heatmapsEnabled,
             webViewCache: webViewCache,
-            embeddedContentViewCache: embeddedContentViewCache
+            embeddedContentViewCache: embeddedContentViewCache,
+            privacySelectors: privacySelectors
         )
 
         guard let root = CALayerSnapshot(from: rootLayer, in: snapshotContext) else {

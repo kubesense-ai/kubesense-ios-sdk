@@ -24,6 +24,8 @@ internal struct ViewTreeSnapshotBuilder {
     weak var core: KubesenseCoreProtocol?
     /// Feature flags for Session Replay.
     let featureFlags: SessionReplay.Configuration.FeatureFlags
+    /// Privacy levels assigned to views by their accessibility identifier, or `nil` when none is configured.
+    var privacySelectors: PrivacySelectorMatcher? = nil
     /// The webviews cache.
     let webViewCache: NSHashTable<WKWebView> = .weakObjects()
     /// The embedded content views cache.
@@ -45,7 +47,8 @@ internal struct ViewTreeSnapshotBuilder {
             webViewCache: webViewCache,
             embeddedContentViewCache: embeddedContentViewCache,
             heatmapCache: heatmapCache,
-            clip: rootView.bounds
+            clip: rootView.bounds,
+            privacySelectors: privacySelectors
         )
         let nodes = viewTreeRecorder.record(rootView, in: context)
         let snapshot = ViewTreeSnapshot(

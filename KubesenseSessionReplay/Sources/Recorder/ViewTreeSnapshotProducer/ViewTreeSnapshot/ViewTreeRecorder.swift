@@ -29,7 +29,7 @@ internal struct ViewTreeRecorder {
     /// Creates `Nodes` for given view and its subtree hierarchy.
     func record(_ anyView: UIView, in context: ViewTreeRecordingContext) -> [Node] {
         var nodes: [Node] = []
-        recordRecursively(nodes: &nodes, view: anyView, typeIndex: 0, context: context, overrides: anyView.kubesense._privacyOverrides)
+        recordRecursively(nodes: &nodes, view: anyView, typeIndex: 0, context: context, overrides: ownOverrides(of: anyView, in: context))
         return nodes
     }
 
@@ -98,7 +98,7 @@ internal struct ViewTreeRecorder {
         case .record:
             let typeIndices = self.typeIndices(for: view.subviews)
             for (index, subview) in view.subviews.enumerated() {
-                let subviewOverrides = SessionReplayPrivacyOverrides.merge(subview.kubesense._privacyOverrides, with: overrides)
+                let subviewOverrides = SessionReplayPrivacyOverrides.merge(ownOverrides(of: subview, in: context), with: overrides)
                 recordRecursively(
                     nodes: &nodes,
                     view: subview,
@@ -110,6 +110,16 @@ internal struct ViewTreeRecorder {
         case .ignore:
             break
         }
+    }
+
+    /// The overrides set on `view` itself: its code overrides, combined with the privacy selector its
+    /// accessibility identifier matches, if any.
+    private func ownOverrides(of view: UIView, in context: ViewTreeRecordingContext) -> PrivacyOverrides? {
+        let own = view.kubesense._privacyOverrides
+        guard let privacySelectors = context.privacySelectors else {
+            return own
+        }
+        return privacySelectors.overrides(for: view, own: own)
     }
 
     /// Computes same type sibling indices for an array of subviews in a single O(N) pass.

@@ -59,7 +59,11 @@ internal final class RUMFeature: KubesenseRemoteFeature, SessionSampler {
             telemetry: core.telemetry
         )
 
-        let featureScope = core.scope(for: RUMFeature.self)
+        // Every RUM event is written through this scope, after the application's event mappers: masking its
+        // writer covers them all (see `SensitiveDataMaskingFeatureScope`).
+        let featureScope: FeatureScope = core.sensitiveDataMasker.map {
+            SensitiveDataMaskingFeatureScope(base: core.scope(for: RUMFeature.self), masker: $0)
+        } ?? core.scope(for: RUMFeature.self)
         let sessionEndedMetric = SessionEndedMetricController(
             telemetry: core.telemetry,
             sampleRate: configuration.debugSDK ? 100 : configuration.sessionEndedSampleRate,
