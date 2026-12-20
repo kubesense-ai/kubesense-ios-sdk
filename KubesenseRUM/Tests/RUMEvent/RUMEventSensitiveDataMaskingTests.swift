@@ -103,6 +103,32 @@ class RUMEventSensitiveDataMaskingTests: XCTestCase {
         XCTAssertEqual(redacted.error.id, event.error.id)
     }
 
+    func testItKeepsNativeCrashBacktracesIntact() throws {
+        // A crash's `error.stack` and `error.threads[].stack` are native backtraces in the crash report
+        // filter's format: frame index, binary name, addresses and a decimal offset. They carry no application
+        // text, and symbolication needs them byte for byte, so no detector may match them.
+        let backtrace = """
+        0   libsystem_kernel.dylib              0x00000001e1b2f1d8 0x00000001e1b26000 + 37336
+        1   Example                             0x0000000102f5ad58 0x0000000102f54000 + 27992
+        2   Example                             0x0000000104a1c2f0 0x0000000102f54000 + 4111111111
+        3   ??? 0x0000000000000000 0x0 + 0
+        """
+        let allDetectors = try XCTUnwrap(SensitiveDataMasker.make(detectors: .all, patterns: []))
+
+        var event: RUMErrorEvent = .mockRandom()
+        event.error.stack = backtrace
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(event)) as? [String: Any])
+        var error = try XCTUnwrap(json["error"] as? [String: Any])
+        error["threads"] = [["crashed": true, "name": "Thread 0", "stack": backtrace]]
+        json["error"] = error
+        event = try JSONDecoder().decode(RUMErrorEvent.self, from: JSONSerialization.data(withJSONObject: json))
+
+        let redacted = allDetectors.redact(event)
+
+        XCTAssertEqual(redacted.error.stack, backtrace)
+        XCTAssertEqual(redacted.error.threads?.first?.stack, backtrace)
+    }
+
     func testItRedactsResourceEventFields() throws {
         var event: RUMResourceEvent = .mockRandom()
         event.resource.url = "https://api.io/users?email=\(email)"

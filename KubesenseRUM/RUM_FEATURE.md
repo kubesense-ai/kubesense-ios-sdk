@@ -286,7 +286,7 @@ Event mappers allow modifying or dropping events before upload:
 `Kubesense.Configuration.sensitiveDataMasking` (SDK-wide, on by default with the `email` and `credit-card` detectors) redacts matches as `[REDACTED:<detector>]` (`[REDACTED]` for custom patterns) in every RUM event, **after** the event mappers, as the event is written (`SensitiveDataMaskingFeatureScope` in `KubesenseRUM/Sources/RUMEvent/RUMEventSensitiveDataMasking.swift`, so crash reports, app hangs and watchdog terminations are covered too):
 - all events: `view.name`, `view.url`, `view.referrer`, `context` (deeply)
 - views: `view.performance.lcp.resource_url`
-- errors: `error.message`, `error.stack`, `error.handling_stack`, `error.resource.url`, `error.causes[].message` / `.stack`
+- errors: `error.message`, `error.stack`, `error.handling_stack`, `error.resource.url`, `error.causes[].message` / `.stack` (`error.threads[].stack` is a native backtrace with no application text, so it is left as is: Android masks it because a JVM crash's thread stack starts with the exception message)
 - resources: `resource.url`, `resource.graphql.variables`, request and response headers
 - actions: `action.target.name`
 

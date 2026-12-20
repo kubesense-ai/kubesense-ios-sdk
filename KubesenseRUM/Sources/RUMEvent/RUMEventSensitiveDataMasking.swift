@@ -55,6 +55,9 @@ extension SensitiveDataMasker {
             cause.stack = cause.stack.map { redact($0) }
             return cause
         }
+        // `error.threads[].stack` is left alone. Unlike Android, where a crashed thread's stack starts with the
+        // exception message, every thread stack here is a native backtrace (crashes, App Hangs): frame index,
+        // binary name and addresses, with no application text.
         event.context = redact(event.context)
         return event
     }
