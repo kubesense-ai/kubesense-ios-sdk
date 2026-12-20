@@ -129,7 +129,7 @@ public final class objc_SessionReplayConfiguration: NSObject {
 
     /// Privacy levels assigned to views by their accessibility identifier.
     ///
-    /// The returned object is a copy: assign a new one to change the setting.
+    /// `KubesenseSessionReplayPrivacySelectors` is immutable: assign a new one to change the setting.
     ///
     /// Default: no selectors.
     @objc public var privacySelectors: objc_SessionReplayPrivacySelectors {
@@ -191,29 +191,23 @@ public final class objc_SessionReplayConfiguration: NSObject {
 ///
 /// Matching is exact and case-sensitive; an entry ending in `*` matches by prefix. See
 /// `SessionReplay.PrivacySelectors` for the levels and their precedence.
+///
+/// The object is immutable, like the SDK's other configuration values: to change the selectors, create a new
+/// one and assign it to `KubesenseSessionReplayConfiguration.privacySelectors`.
 @objc(KubesenseSessionReplayPrivacySelectors)
 @objcMembers
 @_spi(objc)
 public final class objc_SessionReplayPrivacySelectors: NSObject {
-    internal var _swift: SessionReplay.PrivacySelectors
+    internal let _swift: SessionReplay.PrivacySelectors
 
     /// Identifiers of views to replace with a placeholder, subtree included.
-    public var hidden: [String] {
-        set { _swift.hidden = newValue }
-        get { _swift.hidden }
-    }
+    public var hidden: [String] { _swift.hidden }
 
     /// Identifiers of views whose text, inputs and images are masked.
-    public var mask: [String] {
-        set { _swift.mask = newValue }
-        get { _swift.mask }
-    }
+    public var mask: [String] { _swift.mask }
 
     /// Identifiers of views whose text and images are recorded, except sensitive inputs.
-    public var allow: [String] {
-        set { _swift.allow = newValue }
-        get { _swift.allow }
-    }
+    public var allow: [String] { _swift.allow }
 
     /// Creates privacy selectors.
     /// - Parameters:

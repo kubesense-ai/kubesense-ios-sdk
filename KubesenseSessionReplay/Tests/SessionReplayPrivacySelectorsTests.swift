@@ -303,11 +303,26 @@ class SessionReplayPrivacySelectorsTests: XCTestCase {
         configuration.privacySelectors = objc_SessionReplayPrivacySelectors(hidden: ["h"], mask: ["m"], allow: ["a"])
         XCTAssertEqual(configuration._swift.privacySelectors, .init(hidden: ["h"], mask: ["m"], allow: ["a"]))
 
-        let copy = configuration.privacySelectors
-        copy.mask = ["other"]
-        XCTAssertEqual(configuration._swift.privacySelectors.mask, ["m"], "The getter returns a copy")
-        XCTAssertEqual(copy.hidden, ["h"])
-        XCTAssertEqual(copy.allow, ["a"])
+        let read = configuration.privacySelectors
+        XCTAssertEqual(read.hidden, ["h"])
+        XCTAssertEqual(read.mask, ["m"])
+        XCTAssertEqual(read.allow, ["a"])
+
+        // The selectors are immutable, like the other configuration values: changing them means assigning
+        // new ones, which the configuration keeps.
+        configuration.privacySelectors = objc_SessionReplayPrivacySelectors(hidden: read.hidden, mask: read.mask + ["n"], allow: [])
+        XCTAssertEqual(configuration._swift.privacySelectors, .init(hidden: ["h"], mask: ["m", "n"], allow: []))
+        XCTAssertEqual(objc_SessionReplayPrivacySelectors()._swift, .none)
+    }
+
+    func testObjcPrivacySelectorsAreReadOnlyFromObjectiveC() throws {
+        // A writable property would let `config.privacySelectors.mask = @[...]` compile and silently change a copy.
+        let cls: AnyClass = objc_SessionReplayPrivacySelectors.self
+        for name in ["hidden", "mask", "allow"] {
+            let property = try XCTUnwrap(class_getProperty(cls, name), "\(name) is exposed to Objective-C")
+            let attributes = try XCTUnwrap(property_getAttributes(property).map { String(cString: $0) })
+            XCTAssertTrue(attributes.split(separator: ",").contains("R"), "\(name) is read-only: \(attributes)")
+        }
     }
 }
 #endif
