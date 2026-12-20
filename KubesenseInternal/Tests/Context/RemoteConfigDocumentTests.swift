@@ -141,6 +141,26 @@ struct RemoteConfigDocumentTests {
         #expect(document.stringList("rum", "sensitiveDataMasking", "detectors") == ["email", "phone"])
         #expect(document.stringList("rum", "missing", "detectors") == nil)
         #expect(document.stringList("missing", "privacySelectors", "hidden") == nil)
+        // Patterns never come from the remote configuration: the field is not even kept.
+        #expect(document.sections["rum"]?["sensitiveDataMasking"] == .object(["detectors": .strings(["email", "phone"])]))
+    }
+
+    @Test("Arrays and objects are only read for the privacy selectors and the masking detectors")
+    func otherArraysAndObjectsAreIgnored() {
+        let document = parse("""
+        {
+          "rum": { "trackResources": ["true"], "other": { "detectors": ["email"] } },
+          "logs": { "sensitiveDataMasking": { "detectors": ["phone"] } },
+          "sessionReplay": { "privacySelectors": { "mask": ["card"] } }
+        }
+        """)
+        #expect(document.sections["rum"]?["trackResources"] == nil)
+        #expect(document.sections["rum"]?["other"] == nil)
+        #expect(document.stringList("rum", "other", "detectors") == nil)
+        #expect(document.sections["logs"]?["sensitiveDataMasking"] == nil)
+        #expect(document.stringList("logs", "sensitiveDataMasking", "detectors") == nil)
+        #expect(document.stringList("sessionReplay", "privacySelectors", "mask") == nil)
+        #expect(document.sections["rum"]?.isEmpty == true)
     }
 
     @Test("Unexpected shapes are ignored, never fatal")
