@@ -138,7 +138,7 @@ Every change to a file that came from upstream is replayed onto each new upstrea
 
 ### Checks before opening a pull request
 
-There is no CI, so run what the change touches, locally. Build and test with Xcode 26: Xcode 27 rejects the iOS 12 deployment target of the KSCrash and OpenTelemetry packages.
+There is no CI, so run what the change touches, locally. Use Xcode 26 or later. Xcode 27 rejects the iOS 12 deployment target of the KSCrash and OpenTelemetry pods, which only affects CocoaPods builds; [DEVELOPMENT.md](DEVELOPMENT.md#3-verify) has the workaround.
 
 Once per machine and checkout:
 
@@ -146,7 +146,7 @@ Once per machine and checkout:
 brew install carthage xcbeautify swiftlint   # make dependencies, make test, make lint
 make repo-setup ENV=dev                      # xcconfigs, and the CocoaPods version from the Gemfile
 make dependencies                            # the OpenTelemetryApi binary, through Carthage
-export DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer   # if Xcode 26 is not the default
+export DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer   # to pick an Xcode other than the default
 ```
 
 `make test-ios SCHEME=<Module>` runs one module's tests on the simulator named by `DEFAULT_IOS_DEVICE` in the Makefile; `make test-ios-all` runs every module and stops at the first failing one.
@@ -163,5 +163,5 @@ export DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer   # if Xc
 
 ### Releases
 
-- `make bump` sets the version in `Versioning.swift` and every podspec and commits `chore: bump version to <version>`.
-- The podspecs declare iOS only. They are published in dependency order with `make release-publish-internal-podspecs`, then `make release-publish-dependent-podspecs`, using the session of `pod trunk register`.
+- Follow [Deploy a release](DEVELOPMENT.md#deploy-a-release): bump, verify, merge, tag, GitHub release.
+- The podspecs declare iOS only. CocoaPods Trunk is read-only since December 2, 2026, so they are no longer published there; apps install them from the release tag.

@@ -26,7 +26,32 @@ Swift Package Manager:
 .package(url: "https://github.com/kubesense-ai/kubesense-ios-sdk.git", from: "2.0.0")
 ```
 
-CocoaPods: `pod 'KubesenseCore'`, `pod 'KubesenseRUM'`, …
+CocoaPods: install from the release tag. Trunk has been
+[read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) since December 2, 2026, so a plain
+`pod 'KubesenseCore'` installs the old 1.0.0. List `KubesenseInternal` and every module you use:
+
+```ruby
+target 'App' do
+  %w[KubesenseInternal KubesenseCore KubesenseRUM].each do |name|
+    pod name, :git => 'https://github.com/kubesense-ai/kubesense-ios-sdk.git', :tag => '2.0.0'
+  end
+end
+```
+
+With Xcode 27, `KubesenseTrace` and `KubesenseCrashReporting` also need this hook, because Xcode 27 rejects
+the iOS 12 deployment target of the OpenTelemetry and KSCrash pods they depend on:
+
+```ruby
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
+end
+```
 
 ## Getting started
 
