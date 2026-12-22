@@ -26,7 +26,8 @@ docs/
 ├── ERROR_HANDLING.md    ← Customer-facing error safety + internal telemetry
 │                          error reporting (TelemetrySanitizableError)
 ├── DEVELOPMENT.md       ← Recipes for adding features/commands/providers,
-│                          RFC process, build & test quick reference
+│                          build and release steps, RFC process,
+│                          build & test quick reference
 ├── TESTING.md           ← Test conventions, mock infrastructure (.mockAny(),
 │                          .mockRandom(), .mockWith()), KubesenseCoreProxy usage
 ├── KNOWN_CONCERNS.md    ← Fragile areas requiring extra caution
@@ -49,6 +50,7 @@ Feature-specific docs (in each module directory):
 |------|-----------|
 | Understand module boundaries & data flow | `docs/ARCHITECTURE.md` |
 | Add a new feature, command, or provider | `docs/DEVELOPMENT.md` |
+| Build the SDK or publish a release | `docs/DEVELOPMENT.md` |
 | Write or fix tests | `docs/TESTING.md` |
 | Check naming, lint, commit format | `docs/CONVENTIONS.md` |
 | Touch swizzling code | `docs/SWIZZLING.md` |
