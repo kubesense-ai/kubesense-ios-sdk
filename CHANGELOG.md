@@ -1,4 +1,4 @@
-# Unreleased
+# Kubesense 2.0.0
 
 - [FEATURE] Sensitive data masking, on by default: `Kubesense.Configuration.sensitiveDataMasking` redacts
   emails and card numbers (and optionally phone numbers, US SSNs, IBANs, IP addresses, Aadhaar and PAN
@@ -17,6 +17,8 @@
   Android SDK), and the W3C `tracestate` header's vendor member is `kubesense` instead of `dd`
   (`kubesense=s:1;o:rum`), which the SDK also reads back. `W3CHTTPHeaders.Constants.kubesense` is
   `"kubesense"`.
+- [FIX] `KubesenseCore` compiles for native macOS again: the remote configuration refresh after wake passed
+  an argument its `sync` method does not take. Mac Catalyst, iOS and tvOS were not affected.
 
 # Kubesense 1.0.0
 

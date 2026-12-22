@@ -23,7 +23,7 @@
 Swift Package Manager:
 
 ```swift
-.package(url: "https://github.com/kubesense-ai/kubesense-ios-sdk.git", from: "1.0.0")
+.package(url: "https://github.com/kubesense-ai/kubesense-ios-sdk.git", from: "2.0.0")
 ```
 
 CocoaPods: `pod 'KubesenseCore'`, `pod 'KubesenseRUM'`, …
@@ -57,6 +57,8 @@ with `remoteConfigurationEnabled: false`.
 
 ## License
 
-Copyright 2026 KubeSense Technologies. Licensed under the [Apache License, Version 2.0](LICENSE).
+Copyright 2026 KubeSense Technologies. 
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
 Attribution notices for the code this SDK builds on are in [NOTICE](NOTICE), and third-party licenses
 in [LICENSE-3rdparty.csv](LICENSE-3rdparty.csv).

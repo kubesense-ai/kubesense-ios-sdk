@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "KubesenseSessionReplay"
-  s.version      = "1.0.0"
+  s.version      = "2.0.0"
   s.summary      = "Official Kubesense Session Replay SDK for iOS."
 
   s.homepage     = "https://www.kubesense.ai"

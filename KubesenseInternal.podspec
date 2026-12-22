@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "KubesenseInternal"
-  s.version      = "1.0.0"
+  s.version      = "2.0.0"
   s.summary      = "Kubesense Internal Package. This module is not for public use."
 
   s.homepage     = "https://www.kubesense.ai"

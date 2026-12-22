@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-09-30
-sdk_version: 1.0.0
+sdk_version: 2.0.0
 verified_against_commit: c7d0eba6b
 tracked_files:
   - KubesenseTrace/Sources/Trace.swift
