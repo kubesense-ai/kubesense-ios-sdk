@@ -1,7 +1,7 @@
 ---
-last_updated: 2026-09-30
+last_updated: 2026-12-22
 sdk_version: 2.0.0
-verified_against_commit: c7d0eba6b
+verified_against_commit: b88f303
 tracked_files:
   - KubesenseProfiling/Sources/Profiling.swift
   - KubesenseProfiling/Sources/ProfilingConfiguration.swift
@@ -17,7 +17,7 @@ Profiling captures pprof wall-time and CPU-time samples from Apple application p
 - **Application launch profiling**: captures process startup and writes the launch profile when RUM emits the TTID app-launch vital.
 - **Continuous Profiling**: periodically records profiles for sampled-in RUM sessions and links long tasks and app hangs.
 
-Profiling requires `Kubesense.initialize()` before `Profiling.enable()`. RUM is not a compile-time module dependency, but the feature depends on RUM context and RUM payload messages for session-linked sampling, quota checks, and profile correlation.
+Profiling requires `Kubesense.initialize()` before `Profiling.enable()`. RUM is not a compile-time module dependency, but the feature depends on RUM context and RUM payload messages for session-linked sampling and profile correlation.
 
 **Platform**: iOS, tvOS, visionOS. The Swift sources and Mach profiler are compiled out on watchOS with `#if !os(watchOS)`.
 
@@ -100,7 +100,7 @@ monitor.succeedOperation(
 
 ## Architecture Overview
 
-Profiling is a `KubesenseRemoteFeature` named `profiler`. `Profiling.enable(with:in:)` registers `ProfilerFeature`, which builds a request builder, session sampler provider, quota checker, and a single `KubesenseProfiler` message receiver.
+Profiling is a `KubesenseRemoteFeature` named `profiler`. `Profiling.enable(with:in:)` registers `ProfilerFeature`, which builds a request builder, session sampler provider, and a single `KubesenseProfiler` message receiver.
 
 The low-level sampler lives in `KubesenseProfiling/Mach`. It samples application thread stacks and CPU time with Mach APIs, aggregates them into a pprof profile, and exposes the native profiler to Swift through a C interface.
 
@@ -113,7 +113,7 @@ flowchart TD
     Feature --> Receivers["CombinedFeatureMessageReceiver"]
     Receivers --> Context["RUMCoreContext + KubesenseContext"]
     Receivers --> RUMPayloads["TTID, TTFD/operation, app hang, long task messages"]
-    Context --> Sampling["RUM-composed sampling + quota"]
+    Context --> Sampling["RUM-composed sampling"]
     RUMPayloads --> Correlation["RUM event correlation"]
     Native --> Flush["Flush pprof profile"]
     Sampling --> Flush
@@ -133,10 +133,10 @@ flowchart TD
 - **`KubesenseProfiling/Sources/ProfilingConfiguration.swift`** - Customer-facing configuration: `applicationLaunchSampleRate`, and `continuousSampleRate`. Also defines `apply(remoteConfiguration:)` (see [Remote Configuration](#remote-configuration)).
 
 ### Runtime Orchestration
-- **`KubesenseProfiling/Sources/ProfilerFeature.swift`** - Internal feature composition. Registers message receivers, configures app-launch UserDefaults, creates samplers and quota checks.
+- **`KubesenseProfiling/Sources/ProfilerFeature.swift`** - Internal feature composition. Registers message receivers, configures app-launch UserDefaults, creates samplers.
 - **`KubesenseProfiling/Sources/KubesenseProfiler.swift`** - App-launch, Continuous, and Custom Profiling state machine. Owns the native profiler lifecycle, handles RUM messages, and flushes profiles.
 - **`KubesenseProfiling/Sources/ProfilingSamplerProvider.swift`** - Stores continuous profiling configuration and session-linked sampling decisions.
-- **`KubesenseProfiling/Sources/ProfilingQuotaChecker.swift`** - Checks session-scoped profiling quota admission.
+- **`KubesenseProfiling/Sources/ProfilingQuotaChecker.swift`** - `AdmittingProfilingQuotaChecker`, which the feature uses, admits every profile. The quota request upstream sends (`ProfilingQuotaChecker`) is kept, unused, to ease upstream syncs.
 - **`KubesenseProfiling/Sources/Models/ProfilingConditions.swift`** - Blocks profiling in low battery, Low Power Mode, or background conditions.
 
 ### Event Writing and Upload
@@ -151,6 +151,7 @@ flowchart TD
 ## Configuration Categories
 
 ### Upload
+Profiles go to the core collector endpoint (`Kubesense.Configuration.kubesenseRumEndpoint`, or the site's), under `/rum/api/v1/profile`. There is no per-feature endpoint option.
 
 ### Sampling
 - **Application launch**: `applicationLaunchSampleRate` default is `5.0`. The value is stored in the profiling UserDefaults suite for the native app-launch path and takes effect on the next process launch.
@@ -166,26 +167,28 @@ Profiling is suspended when `ProfilingConditions` sees any blocker:
 Continuous profiles are also flushed when the app backgrounds after foreground activity.
 
 ### Quota
-`ProfilingQuotaChecker` checks whether the active RUM session is allowed to write profiles after Profiling has RUM session context and granted consent. Temporary quota lookup failures do not block profiling, while explicit quota rejection stops profiling for that session. A new RUM session triggers a fresh quota decision.
+There is no quota. The Kubesense collector has no profiling quota service, so the SDK sends no quota request and admits every profile.
 
 ### Upload Format
 Profile uploads are multipart/form-data requests that include profile metadata, serialized pprof data, and correlated RUM events when present.
 
 ## Remote Configuration
 
-When `Kubesense.Configuration.remoteConfiguration` is set, Core fetches and caches a configuration document from the Kubesense CDN. If one is available (from cache or from the initial fetch) when `Profiling.enable(with:)` runs, it is merged onto the in-code `Profiling.Configuration` **once**, before the feature starts — not applied live afterward, so a later CDN refresh during the same session has no effect until the next process launch.
+With `Kubesense.Configuration.remoteConfigurationEnabled` (default: `true`), Core reads the document cached by an earlier launch and fetches a fresh one from the collector (`GET /rum/api/v1/sdk-config`) for the next launch. When `Profiling.enable(with:)` runs, the cached document is merged onto the in-code `Profiling.Configuration` **once**, before the feature starts. A document fetched during this launch has no effect until the next one.
 
-- The `profiling` namespace overrides `applicationLaunchSampleRate` and `continuousSampleRate`. A `nil`/omitted value keeps the in-code value; passing `nil` for the whole remote configuration (none fetched) leaves the configuration unchanged.
+- `features.profiling: false` switches the feature off: `Profiling.enable(with:)` logs a warning and returns without registering it.
+
+- `profiling.launchSampleRate` overrides `applicationLaunchSampleRate`, and `profiling.continuousSampleRate` overrides `continuousSampleRate`. An omitted value keeps the in-code value, and without a cached document the configuration is unchanged.
 - See `ProfilingConfiguration.swift`'s `apply(remoteConfiguration:)` for the merge logic.
 
 ## Common Troubleshooting Patterns
 
 ### "No profiles appear"
 1. Verify `Kubesense.initialize()` and `Profiling.enable()` were called.
-2. Verify RUM is enabled and tracking consent is `.granted`; Profiling relies on RUM context for session-linked sampling and quota.
+2. Verify RUM is enabled and tracking consent is `.granted`; Profiling relies on RUM context for session-linked sampling.
 3. Check `applicationLaunchSampleRate` or `continuousSampleRate` are greater than zero.
 4. Confirm the app is not on watchOS, in Low Power Mode, below the battery threshold, or running only in background.
-5. Ensure the session was not rejected by the profiling quota API.
+5. Check that the remote configuration does not switch profiling off (`features.profiling`) or set its sample rates to zero. The SDK logs a warning when the feature is switched off.
 
 ### "Continuous profiles are not written even though profiling runs"
 1. Continuous profiles are written only when the RUM session samples continuous profiling in.
@@ -204,8 +207,8 @@ This is expected. Background state is a profiling blocker, and the profiler flus
 
 ## Feature Interactions
 
-- **RUM**: Profiling reads RUM context and RUM payload messages for session-linked sampling, quota checks, and profile correlation.
-- **Remote Configuration**: overrides `applicationLaunchSampleRate` and `continuousSampleRate` — see [Remote Configuration](#remote-configuration)
+- **RUM**: Profiling reads RUM context and RUM payload messages for session-linked sampling and profile correlation.
+- **Remote Configuration**: can switch the feature off, and overrides `applicationLaunchSampleRate` and `continuousSampleRate` — see [Remote Configuration](#remote-configuration)
 
 ## Additional Context
 

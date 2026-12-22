@@ -1,7 +1,7 @@
 ---
-last_updated: 2026-09-30
+last_updated: 2026-12-22
 sdk_version: 2.0.0
-verified_against_commit: c7d0eba6b
+verified_against_commit: b88f303
 tracked_files:
   - KubesenseTrace/Sources/Trace.swift
   - KubesenseTrace/Sources/TraceConfiguration.swift
@@ -189,7 +189,7 @@ requestSpan.finish()
   - Sampling rate, service override, global tags
   - Automatic `URLSession` instrumentation and distributed tracing (`urlSessionTracking`)
   - RUM and network-info enrichment
-  - Span event mapper, custom endpoint
+  - Span event mapper
 - **`KubesenseTrace/Sources/TraceConfiguration+RemoteConfiguration.swift`** — Applies Kubesense Remote Configuration on top of the in-code `Trace.Configuration`, once, at `Trace.enable(with:)` time (see [Remote Configuration](#remote-configuration))
 
 ### Public API — Manual Instrumentation
@@ -277,10 +277,11 @@ For non-`URLSession` HTTP clients, build headers yourself:
 
 ## Remote Configuration
 
-When `Kubesense.Configuration.remoteConfiguration` is set, Core fetches and caches a configuration document from the Kubesense CDN. If one is available (from cache or from the initial fetch) when `Trace.enable(with:)` runs, it is merged onto the in-code `Trace.Configuration` **once**, before the feature starts — not applied live afterward, so a later CDN refresh during the same session has no effect until the next process launch.
+With `Kubesense.Configuration.remoteConfigurationEnabled` (default: `true`), Core reads the document cached by an earlier launch and fetches a fresh one from the collector (`GET /rum/api/v1/sdk-config`) for the next launch. When `Trace.enable(with:)` runs, the cached document is merged onto the in-code `Trace.Configuration` **once**, before the feature starts. A document fetched during this launch has no effect until the next one.
 
-- Trace's remote configuration only overrides `sampleRate`, the default tracer's span sample rate. A parameter the remote configuration omits (or `nil`, when none was fetched) keeps its in-code value.
-- Distributed-tracing enablement (first-party hosts, `firstPartyHostsTracing`, header/propagator types, injection strategy) is **not** owned by Trace's remote configuration — it is owned by RUM's, to avoid registering overlapping URLSession handlers when both modules are enabled. See `KubesenseRUM/RUM_FEATURE.md#remote-configuration` and `RUMConfiguration+RemoteConfiguration.swift`.
+- `features.trace: false` switches the feature off: `Trace.enable(with:)` logs a warning and returns without registering it.
+- `trace.sampleRate` overrides `sampleRate`, the default tracer's span sample rate, and `trace.networkInfoEnabled` overrides `networkInfoEnabled`. An omitted value keeps the in-code value, and without a cached document the configuration is unchanged.
+- First-party hosts, header types and the injection strategy are set in code only; the document does not carry them. Trace's own `urlSessionTracking` is not changed remotely. RUM applies the same `trace.sampleRate` to its in-code `firstPartyHostsTracing` (see `RUMConfiguration+RemoteConfiguration.swift`).
 - See `TraceConfiguration+RemoteConfiguration.swift` for the merge logic.
 
 ## Common Troubleshooting Patterns
@@ -290,6 +291,7 @@ When `Kubesense.Configuration.remoteConfiguration` is set, Core fetches and cach
 2. For manual spans, verify `Trace.Configuration.sampleRate` is > 0. For automatic URLSession network instrumentation, verify `firstPartyHostsTracing.sampleRate` is > 0; for propagated or RUM resource trace contexts, also verify any composed RUM session rate is > 0.
 3. Verify spans are actually finished (`span.finish()`) — unfinished spans are not sent.
 4. Check the `eventMapper` is not raising / corrupting the event.
+5. Check that the remote configuration does not switch Trace off (`features.trace`) or set `trace.sampleRate` to zero.
 
 ### "Network requests not traced"
 1. `urlSessionTracking` must be configured on `Trace.Configuration` — Trace is not connected to automatic URLSession instrumentation by default.
@@ -320,7 +322,7 @@ Returned when `Kubesense.initialize()` was not called or `Trace.enable()` was no
 - **Crash Reporting**: Independent — crashes do not require Trace.
 - **WebView Tracking**: Independent — see `KubesenseWebViewTracking/Sources/WebViewTracking.swift`.
 - **OpenTelemetry**: Use `OTelTracerProvider` to drive the standard OpenTelemetry API on top of Kubesense Trace.
-- **Remote Configuration**: only overrides the default tracer's `sampleRate`; distributed-tracing enablement via remote config is owned by RUM — see [Remote Configuration](#remote-configuration)
+- **Remote Configuration**: can switch the feature off, and overrides the default tracer's `sampleRate` and `networkInfoEnabled` — see [Remote Configuration](#remote-configuration)
 
 ## Additional Context
 
