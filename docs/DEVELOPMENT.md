@@ -150,6 +150,9 @@ For apps that link prebuilt binaries. 1.0.0 and 2.0.0 were published without the
 run it after step 5. It takes about 30 minutes and makes two zips of about 165 MB each, one with `arm64e` slices
 and one without. `ARTIFACTS_PATH` is deleted first, so give it a folder of its own.
 
+Binaries record the paths they were built in, so `release-build` compiles in a temporary folder under `/tmp`, and
+`release-validate` fails if a framework contains a path from your home folder.
+
 ```bash
 make release-build GIT_TAG=2.1.0 ARTIFACTS_PATH=/tmp/kubesense-release
 make release-validate GIT_TAG=2.1.0 ARTIFACTS_PATH=/tmp/kubesense-release

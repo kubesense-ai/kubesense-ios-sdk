@@ -36,6 +36,10 @@ rm -rf "$output_path" && mkdir -p "$output_path"
 XCFRAMEWORKS_OUTPUT=$(realpath "$output_path")
 ARCHIVES_TEMP_OUTPUT="$XCFRAMEWORKS_OUTPUT/archives"
 
+# dSYMs record the path of the derived data, which is under the home folder by default.
+DERIVED_DATA_PATH="$(mktemp -d /tmp/kubesense-derived-data.XXXXXX)"
+trap 'rm -rf "$DERIVED_DATA_PATH"' EXIT
+
 archive() {
     local scheme="$1"
     local destination="$2"
@@ -48,6 +52,7 @@ archive() {
         -scheme $scheme \
         -destination $destination \
         -archivePath $archive_path \
+        -derivedDataPath "$DERIVED_DATA_PATH" \
         SKIP_INSTALL=NO \
         BUILD_LIBRARY_FOR_DISTRIBUTION=YES \
         ONLY_ACTIVE_ARCH=NO \
@@ -100,6 +105,7 @@ echo_info "Building xcframeworks"
 echo_info "▸ REPO_PATH = '$REPO_PATH'"
 echo_info "▸ ARCHIVES_TEMP_OUTPUT = '$ARCHIVES_TEMP_OUTPUT'"
 echo_info "▸ XCFRAMEWORKS_OUTPUT = '$XCFRAMEWORKS_OUTPUT'"
+echo_info "▸ DERIVED_DATA_PATH = '$DERIVED_DATA_PATH'"
 echo_info "▸ PLATFORMS = '$PLATFORMS'"
 
 # Build third-party XCFrameworks

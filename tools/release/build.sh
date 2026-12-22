@@ -20,17 +20,21 @@ check_for_help "$@"
 parse_args "$@"
 
 ARTIFACTS_PATH="$artifacts_path"
-REPO_CLONE_PATH="$ARTIFACTS_PATH/kubesense-ios-sdk"
+# Binaries record the paths of the sources they are built from, so the repo is cloned and built in a neutral
+# directory: under the home folder, the published frameworks would carry the user name.
+WORK_PATH="$(mktemp -d /tmp/kubesense-release.XXXXXX)"
+trap 'rm -rf "$WORK_PATH"' EXIT
+REPO_CLONE_PATH="$WORK_PATH/kubesense-ios-sdk"
 XCF_DIR_WITH_ARM64E="Kubesense-with-arm64e.xcframework"
 XCF_DIR_WITHOUT_ARM64E="Kubesense.xcframework"
 XCF_ZIP_NAME_WITH_ARM64E="Kubesense-with-arm64e.xcframework.zip"
 XCF_ZIP_NAME="Kubesense.xcframework.zip"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# Clone a fresh version of the repo to the artifacts path to ensure that release tools
+# Clone a fresh version of the repo to ensure that release tools
 # operate on a clean version of the repo, unaltered by any configuration changes.
 clone_repo () {
-    echo_subtitle "Clone repo for '$tag' into '$ARTIFACTS_PATH'"
+    echo_subtitle "Clone repo for '$tag' into '$REPO_CLONE_PATH'"
     git clone --depth 1 --branch $tag --single-branch git@github.com:kubesense-ai/kubesense-ios-sdk.git $REPO_CLONE_PATH
 }
 
@@ -75,6 +79,9 @@ clone_repo
 create_xcframeworks
 create_zip_with_arm64e
 remove_arm64e_slices
+
+# The validate and publish scripts read the clone from the artifacts path.
+mv "$REPO_CLONE_PATH" "$ARTIFACTS_PATH/kubesense-ios-sdk"
 
 # Cleanup:
 rm -rf "$ARTIFACTS_PATH/$XCF_DIR_WITH_ARM64E"

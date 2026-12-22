@@ -159,6 +159,24 @@ check_remaining_files() {
     fi
 }
 
+# Checks that no file carries a path from the home folder of whoever built the artifacts.
+check_no_home_paths() {
+    local xcframework_path=$1
+
+    echo_subtitle "Check local paths in '$XCF_ZIP_NAME'"
+    local leaking_files
+    leaking_files=$(grep -rlaF "$HOME/" "$xcframework_path" || true)
+    if [[ -n "$leaking_files" ]]; then
+        echo_err "Error:" "Files contain paths under '$HOME':"
+        echo "$leaking_files" | while read -r file; do
+            echo "▸ ${file#$xcframework_path/}"
+        done
+        exit 1
+    else
+        echo_succ "No paths from the home folder found. All good."
+    fi
+}
+
 # Uncompress the archive to temporary directory
 temp_dir=$(mktemp -d)
 trap "rm -rf $temp_dir" EXIT INT
@@ -169,6 +187,9 @@ unzip_archive "$XCF_ZIP_PATH" "$temp_dir"
 # Check if the main bundle exists in the archive
 XCF_PATH="$temp_dir/Kubesense.xcframework"
 check_xcframework_bundle_exists "$XCF_PATH"
+
+# Must run before the validation below, which deletes the files it recognizes
+check_no_home_paths "$XCF_PATH"
 
 # Validate xcframeworks from the archive
 # Each framework is validated for specified platforms (iOS, tvOS, or both)
