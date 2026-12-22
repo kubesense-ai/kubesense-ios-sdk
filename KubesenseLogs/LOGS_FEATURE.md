@@ -1,6 +1,6 @@
 ---
 last_updated: 2026-12-20
-sdk_version: 1.0.0
+sdk_version: 2.0.0
 verified_against_commit: 30d2277
 tracked_files:
   - KubesenseLogs/Sources/Logs.swift

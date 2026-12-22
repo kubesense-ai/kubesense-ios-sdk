@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "KubesenseWebViewTracking"
-  s.version      = "1.0.0"
+  s.version      = "2.0.0"
   s.summary      = "Kubesense WebView Tracking Module."
 
   s.homepage     = "https://www.kubesense.ai"

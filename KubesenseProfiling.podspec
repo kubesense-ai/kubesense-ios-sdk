@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "KubesenseProfiling"
-  s.version      = "1.0.0"
+  s.version      = "2.0.0"
   s.summary      = "Official Kubesense Profiling module of the Swift SDK."
   
   s.homepage     = "https://www.kubesense.ai"

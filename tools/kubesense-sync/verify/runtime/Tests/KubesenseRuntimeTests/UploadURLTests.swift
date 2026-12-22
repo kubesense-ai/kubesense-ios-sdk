@@ -41,7 +41,7 @@ import KubesenseInternal
         #expect(request.url?.absoluteString == "https://collector.example.com/rum/api/v1/logs?ksource=ios")
         #expect(request.value(forHTTPHeaderField: "KUBESENSE-API-KEY") == "client-token")
         #expect(request.value(forHTTPHeaderField: "KUBESENSE-EVP-ORIGIN") == "ios")
-        #expect(request.value(forHTTPHeaderField: "KUBESENSE-EVP-ORIGIN-VERSION") == "1.0.0")
+        #expect(request.value(forHTTPHeaderField: "KUBESENSE-EVP-ORIGIN-VERSION") == "2.0.0")
         #expect(request.value(forHTTPHeaderField: "KUBESENSE-REQUEST-ID") != nil)
     }
 

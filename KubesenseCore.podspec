@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "KubesenseCore"
-  s.version      = "1.0.0"
+  s.version      = "2.0.0"
   s.summary      = "Official Kubesense Swift SDK for iOS."
   
   s.homepage     = "https://www.kubesense.ai"

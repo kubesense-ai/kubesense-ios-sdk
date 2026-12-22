@@ -181,7 +181,7 @@ internal final class RemoteConfigurationProvider {
                     return
                 }
             }
-            self.sync(handler, telemetry: telemetry)
+            self.sync(telemetry: telemetry)
         }
 #elseif canImport(UIKit)
         foregroundObserver = notificationCenterProvider.applicationCenter.addObserver(
