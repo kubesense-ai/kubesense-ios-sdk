@@ -26,15 +26,18 @@ Swift Package Manager:
 .package(url: "https://github.com/kubesense-ai/kubesense-ios-sdk.git", from: "2.0.0")
 ```
 
-CocoaPods: install from the release tag. Trunk has been
-[read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) since December 2, 2026, so a plain
-`pod 'KubesenseCore'` installs the old 1.0.0. List `KubesenseInternal` and every module you use:
+CocoaPods: trunk has been [read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) since
+December 2, 2026 and stays at 1.0.0, so 2.0.0 and later are published to the
+[Kubesense spec repository](https://github.com/kubesense-ai/kubesense-podspecs). Add it as a source, before
+the trunk CDN, then run `pod install --repo-update`:
 
 ```ruby
+source 'https://github.com/kubesense-ai/kubesense-podspecs.git'
+source 'https://cdn.cocoapods.org/'
+
 target 'App' do
-  %w[KubesenseInternal KubesenseCore KubesenseRUM].each do |name|
-    pod name, :git => 'https://github.com/kubesense-ai/kubesense-ios-sdk.git', :tag => '2.0.0'
-  end
+  pod 'KubesenseCore', '~> 2.0'
+  pod 'KubesenseRUM', '~> 2.0'
 end
 ```
 
