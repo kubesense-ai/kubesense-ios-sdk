@@ -164,4 +164,4 @@ export DEVELOPER_DIR=/Applications/Xcode-26.6.0.app/Contents/Developer   # to pi
 ### Releases
 
 - Follow [Deploy a release](DEVELOPMENT.md#deploy-a-release): bump, verify, merge, tag, GitHub release.
-- The podspecs declare iOS only. CocoaPods Trunk is read-only since December 2, 2026, so they are no longer published there; apps install them from the release tag.
+- The podspecs declare iOS only. CocoaPods Trunk is read-only since December 2, 2026, so they are no longer published there; each release pushes them to [kubesense-ai/kubesense-podspecs](https://github.com/kubesense-ai/kubesense-podspecs) instead.

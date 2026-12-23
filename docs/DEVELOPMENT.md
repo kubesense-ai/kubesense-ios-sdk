@@ -65,12 +65,14 @@ Build for macOS even when a change looks iOS-only: `#if os(macOS)` code is not c
 
 ## Deploy a release
 
-A release is a git tag and a GitHub release. Swift Package Manager reads the tag, and CocoaPods apps install
-from it with `:git` and `:tag`. There is no CI: run every step locally.
+A release is a git tag, a GitHub release, and the podspecs in the
+[Kubesense spec repository](https://github.com/kubesense-ai/kubesense-podspecs). Swift Package Manager reads
+the tag, and CocoaPods apps resolve the podspecs from the spec repository, which point at the tag. There is no
+CI: run every step locally.
 
 **CocoaPods Trunk is [read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) since December 2, 2026.**
 `pod trunk push` is refused, and so are the `make release-publish-*podspec*` targets that call it. Trunk stays
-at 1.0.0. Keep the podspecs working, because installing from the tag reads them.
+at 1.0.0.
 
 The examples release `2.1.0`; replace it with your version.
 
@@ -136,6 +138,20 @@ gh release create 2.1.0 --verify-tag --title 2.1.0 --notes-file notes.md
 
 Start `notes.md` from the [2.0.0 notes](https://github.com/kubesense-ai/kubesense-ios-sdk/releases/tag/2.0.0):
 the install snippets, then what is breaking, changed by default, new and fixed.
+
+Then publish the podspecs to the spec repository, from this checkout at the tag:
+
+```bash
+git clone https://github.com/kubesense-ai/kubesense-podspecs.git /tmp/kubesense-podspecs
+for f in Kubesense*.podspec; do
+  name=${f%.podspec}
+  mkdir -p "/tmp/kubesense-podspecs/Specs/$name/2.1.0"
+  pod ipc spec "$f" > "/tmp/kubesense-podspecs/Specs/$name/2.1.0/$name.podspec.json"
+done
+git -C /tmp/kubesense-podspecs add Specs
+git -C /tmp/kubesense-podspecs commit -m "Kubesense iOS SDK 2.1.0"
+git -C /tmp/kubesense-podspecs push
+```
 
 ### 6. Check the published release
 
